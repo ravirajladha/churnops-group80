@@ -1,0 +1,72 @@
+# Single source of truth for the pipeline. Swapping the dataset means editing this file only.
+
+dataset:
+  name: telco-customer-churn
+  url: https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
+  filename: telco_churn.csv
+  sha256: 16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91
+  id_column: customerID
+  target: Churn
+  positive_label: "Yes"
+  min_rows: 5000
+  numeric:
+    - tenure
+    - MonthlyCharges
+    - TotalCharges
+  categorical:
+    - gender
+    - SeniorCitizen
+    - Partner
+    - Dependents
+    - PhoneService
+    - MultipleLines
+    - InternetService
+    - OnlineSecurity
+    - OnlineBackup
+    - DeviceProtection
+    - TechSupport
+    - StreamingTV
+    - StreamingMovies
+    - Contract
+    - PaperlessBilling
+    - PaymentMethod
+
+# growing: run n sees the first base_rows + n * step_rows rows, so a pipeline that fires every
+# 2 minutes shows data arriving. full: every run sees the whole file.
+batch:
+  mode: growing
+  base_rows: 1000
+  step_rows: 250
+
+preprocess:
+  impute: median      # median | mean
+  normalise: minmax   # minmax | zscore
+  outliers: iqr_clip  # iqr_clip | none: clip numeric values outside Q1 - k*IQR .. Q3 + k*IQR
+  iqr_factor: 1.5
+
+eda:
+  top_k_features: 10
+  importance: random_forest   # random_forest | mutual_info
+  random_state: 42
+  bins:
+    tenure:
+      edges: [0, 12, 24, 48, 72]
+      labels: ["0-1 yr", "1-2 yr", "2-4 yr", "4-6 yr"]
+    MonthlyCharges:
+      edges: [0, 35, 70, 120]
+      labels: ["low", "medium", "high"]
+
+model:
+  algorithm: logistic_regression   # logistic_regression | random_forest
+  test_size: 0.2                  # stratified hold-out share
+  random_state: 42
+
+schedule:
+  interval_seconds: 120   # assignment 1.5: every 2 minutes
+  flow_name: churn-pipeline
+  deployment_name: churn-pipeline-every-2-min
+  tags: ["assignment-1", "churn", "group-80"]
+
+paths:
+  raw_dir: data/raw
+  artifacts_dir: artifacts

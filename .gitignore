@@ -1,0 +1,12 @@
+.venv/
+.env
+data/
+artifacts/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+postman/*.postman_environment.json
+!postman/*.example.json
+# report screenshots are evidence we want versioned
+!docs/report/screenshots/*.png
+docs/report/*.docx

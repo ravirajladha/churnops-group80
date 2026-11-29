@@ -1,0 +1,38 @@
+name: ChurnOps CI
+
+# Runs the full test suite on every push and pull request.
+# No secrets are needed: the tests use a tiny synthetic dataset, never the network or Prefect Cloud
+# (flow tests start a throw-away local Prefect server).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read # least privilege: this workflow only reads the code
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the package and test tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run the tests
+        env:
+          MPLBACKEND: Agg
+        run: pytest -q

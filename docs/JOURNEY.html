@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChurnOps: Assignment 1 journey</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --ink: #1d2433; --muted: #5b6478; --line: #e2e6ef;
+    --blue: #2f6fec; --blue-soft: #e8f0ff; --green: #1f9d63; --green-soft: #e3f6ec;
+    --amber: #c27c0e; --amber-soft: #fff4dc; --red: #d14343; --red-soft: #fde8e8;
+    --purple: #7a4ddb; --purple-soft: #f0e9ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: linear-gradient(120deg, #1d2a4d, #2f6fec); color: #fff; padding: 28px 32px 20px; }
+  header h1 { margin: 0 0 4px; font-size: 28px; }
+  header p { margin: 0; opacity: .9; }
+  .progress { margin-top: 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .progress span { padding: 4px 10px; border-radius: 999px; font-size: 13px; background: rgba(255,255,255,.15); }
+  .progress span.done { background: #2fbf7a; }
+  .progress span.now { background: #ffb020; color: #1d2433; font-weight: 600; }
+  nav { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); display: flex; gap: 2px; overflow-x: auto; padding: 0 16px; }
+  nav button { border: 0; background: none; padding: 14px 14px; font: inherit; font-size: 15px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+  nav button.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+  main { max-width: 1060px; margin: 0 auto; padding: 24px 20px 60px; }
+  section { display: none; }
+  section.active { display: block; }
+  h2 { margin: 6px 0 12px; font-size: 24px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 14px 0; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.pdf { background: var(--blue-soft); color: var(--blue); }
+  .pill.class { background: var(--purple-soft); color: var(--purple); }
+  .pill.done { background: var(--green-soft); color: var(--green); }
+  .pill.next { background: var(--amber-soft); color: var(--amber); }
+  .pill.todo { background: #eef0f4; color: var(--muted); }
+  .pill.you { background: var(--red-soft); color: var(--red); }
+  .analogy { background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+  .note { background: var(--blue-soft); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+  .warn { background: var(--red-soft); border-left: 4px solid var(--red); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f0f2f7; font-weight: 600; }
+  code { background: #eef1f6; padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+  pre { background: #1d2433; color: #e7ecf5; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: 14px; }
+  button.btn { border: 1px solid var(--blue); background: var(--blue); color: #fff; padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.btn.ghost { background: #fff; color: var(--blue); }
+  button.btn:disabled { opacity: .4; cursor: default; }
+  input[type=range] { width: 100%; }
+  .muted { color: var(--muted); }
+  .big { font-size: 30px; font-weight: 700; }
+
+  /* filter chips */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+  .chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* architecture */
+  .arch { display: grid; gap: 10px; }
+  .layer { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: stretch; }
+  .layer .lname { background: #1d2a4d; color: #fff; border-radius: 10px; padding: 10px; font-weight: 600; font-size: 14px; display: flex; align-items: center; }
+  .layer .boxes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .box { flex: 1 1 140px; border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: .15s; font-size: 14px; }
+  .box:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .box.sel { border-color: var(--blue); background: var(--blue-soft); }
+  .box b { display: block; font-size: 15px; }
+  .box .st { font-size: 12px; }
+
+  /* pipeline stepper */
+  .flowline { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+  .stage { flex: 1 1 100px; text-align: center; padding: 10px 6px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .stage.on { border-color: var(--green); background: var(--green-soft); }
+  .stage.cur { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 3px rgba(47,111,236,.18); }
+
+  /* demo bars */
+  .bar { height: 22px; background: #eef0f4; border-radius: 6px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--blue); transition: width .2s; }
+  .numline { position: relative; height: 70px; margin: 20px 6px 6px; }
+  .numline .axis { position: absolute; left: 0; right: 0; top: 34px; height: 2px; background: #c9cfdb; }
+  .numline .fence { position: absolute; top: 14px; height: 42px; width: 2px; background: var(--red); }
+  .numline .fence span { position: absolute; top: -18px; left: -30px; width: 60px; text-align: center; font-size: 12px; color: var(--red); }
+  .numline .iqr { position: absolute; top: 26px; height: 18px; background: rgba(47,111,236,.25); border: 1px solid var(--blue); border-radius: 4px; }
+  .numline .dot { position: absolute; top: 27px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--amber); transition: left .2s; }
+  .numline .dot.after { background: var(--green); box-shadow: 0 0 0 1px var(--green); top: 48px; }
+
+  /* checklist + timeline */
+  .phase { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin: 10px 0; }
+  .phase summary { padding: 14px 16px; cursor: pointer; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  .phase ul { margin: 0 0 14px; padding: 0 20px 0 42px; }
+  .phase li { margin: 4px 0; }
+  .phase li.ok::marker { content: "✔  "; color: var(--green); }
+  .phase li.no::marker { content: "○  "; color: var(--muted); }
+  .timeline { border-left: 3px solid var(--blue); margin-left: 10px; padding-left: 20px; }
+  .tl { position: relative; margin: 0 0 18px; }
+  .tl::before { content: ""; position: absolute; left: -29px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--blue); }
+  .tl .date { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  /* quiz + flip cards */
+  .q { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px 14px; margin: 10px 0; }
+  .q .a { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .q.open .a { display: block; }
+  .q button { margin-top: 6px; }
+  .term { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px; cursor: pointer; min-height: 92px; }
+  .term .back { display: none; color: var(--muted); font-size: 14px; }
+  .term.flip .back { display: block; }
+  .term.flip .front-hint { display: none; }
+  .term b { font-size: 16px; }
+  .todo-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .todo-item input { margin-top: 5px; transform: scale(1.3); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ChurnOps: Assignment 1, start to finish</h1>
+  <p>AIMLCZG549 API-driven Cloud Native Solutions · group assignment · 15 marks · read this first, then the code</p>
+  <div class="progress" id="progress"></div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="start" class="active">1. Start here</button>
+  <button data-tab="asked">2. What's asked</button>
+  <button data-tab="story">3. The problem</button>
+  <button data-tab="arch">4. Architecture</button>
+  <button data-tab="pipe">5. Pipeline walk-through</button>
+  <button data-tab="demos">6. Try it</button>
+  <button data-tab="progress-tab">7. Progress</button>
+  <button data-tab="journey">8. Journey log</button>
+  <button data-tab="you">9. Your to-do</button>
+  <button data-tab="words">10. Words + quiz</button>
+</nav>
+
+<main>
+
+<!-- ============================================================ START -->
+<section id="start" class="active">
+  <h2>Start here: the whole assignment in 60 seconds</h2>
+  <div class="card">
+    <p><b>In one sentence:</b> we build a small "data factory" that, every 2 minutes, takes telecom customer data,
+    cleans it, studies it, trains a model that predicts which customers will leave, and reports everything to a cloud dashboard.
+    Then we read the factory's status back through APIs and show it.</p>
+    <div class="analogy"><b>SDE analogy:</b> think of it as a <b>CI pipeline, but for data</b>. Instead of
+    "checkout → build → test → deploy" on every commit, we run "ingest → check → clean → analyse → train" on every tick
+    of a 2-minute cron. Prefect Cloud is our Jenkins/GitHub Actions dashboard. The APIs are how another service asks "is the build green?".</div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="muted">Marks</div><div class="big">10 + 5</div>10 for the data pipeline, 5 for API access.</div>
+    <div class="card"><div class="muted">Dataset</div><div class="big">7,043</div>telecom customers, 21 columns, 26.5% churned.</div>
+    <div class="card"><div class="muted">Schedule</div><div class="big">every 2 min</div>on Prefect Cloud (the course's tool).</div>
+    <div class="card"><div class="muted">You hand in</div><div class="big">doc + video</div>report with screenshots and a demo video link.</div>
+  </div>
+
+  <h3>How to read this page</h3>
+  <div class="card">
+    <ol>
+      <li><b>What's asked</b>: the assignment line by line, and what the professor added in class.</li>
+      <li><b>The problem</b>: the business story (why anyone cares about churn).</li>
+      <li><b>Architecture</b>: click each box to see what it does, which file it lives in, and its SDE analogy.</li>
+      <li><b>Pipeline walk-through</b>: step through one run with the real numbers.</li>
+      <li><b>Try it</b>: three small interactive demos of the ideas inside the code.</li>
+      <li><b>Progress / Journey log</b>: what is done, what is next, and why each decision was made.</li>
+      <li><b>Your to-do</b>: the things only you (or your group) can do.</li>
+    </ol>
+    <p class="muted">This page is updated at the end of every phase. The detailed task list is <code>docs/PLAN.md</code>, the design is <code>docs/SPEC.md</code>.</p>
+  </div>
+
+  <h3>Open the project</h3>
+  <div class="card">
+    <p>Project folder: <code>C:\dev\ai-ml\api-driven-cloud-native-solutions\assignments\assignment-1</code> (git branch <code>api-driven/assignment-1</code>).</p>
+<pre># in a terminal inside that folder
+.venv\Scripts\churnops.exe doctor       # checks versions, config, data, secrets (never prints the key)
+.venv\Scripts\churnops.exe fetch-data   # downloads the dataset once and verifies it
+.venv\Scripts\churnops.exe run-once     # runs the pipeline once, writes artifacts\runs\&lt;run_id&gt;\
+.venv\Scripts\python.exe -m pytest -q    # runs all tests</pre>
+    <table>
+      <tr><th>Folder / file</th><th>What's inside</th></tr>
+      <tr><td><code>configs/pipeline.yaml</code></td><td>The one settings file: columns, batch size, schedule (120 s), bins. Change the dataset here, not in code.</td></tr>
+      <tr><td><code>src/churnops/</code></td><td>The code. One file per pipeline step (<code>ingest.py</code>, <code>quality.py</code>, <code>preprocess.py</code>, ...) plus <code>cli.py</code>, the commands you type.</td></tr>
+      <tr><td><code>tests/</code></td><td>Automated checks for every step. They use a tiny fake dataset, never the internet or Prefect Cloud.</td></tr>
+      <tr><td><code>artifacts/runs/</code></td><td>One folder per pipeline run: JSON results, charts, the model, a <code>manifest.json</code>. Not in git.</td></tr>
+      <tr><td><code>docs/</code></td><td>This page, <code>SPEC.md</code> (design), <code>PLAN.md</code> (tasks + log), <code>BUSINESS.md</code> (step 1.1).</td></tr>
+      <tr><td><code>.env</code></td><td>Your Prefect key and IDs. Secret, git-ignored, never in screenshots.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ ASKED -->
+<section id="asked">
+  <h2>What the assignment asks (and what the professor added)</h2>
+  <p>Filter: <span class="pill pdf">PDF</span> is from the assignment document, <span class="pill class">class</span> is from the professor in session 5 (28-Nov-2026).</p>
+  <div class="chips" id="askChips">
+    <button class="on" data-f="all">Everything</button>
+    <button data-f="pdf">Only the PDF</button>
+    <button data-f="class">Only what class added</button>
+  </div>
+  <div class="card">
+    <table id="askTable">
+      <tr><th>#</th><th>Requirement</th><th>In plain words</th><th>Our answer</th><th>Status</th></tr>
+    </table>
+  </div>
+
+  <h3>Things to know about submitting</h3>
+  <div class="card">
+    <ul>
+      <li><b>Groups of 2 to 4.</b> The report must show <b>each member's contribution</b> clearly.</li>
+      <li><b>Report</b>: Word or PDF named <code>&lt;groupid&gt;.docx</code> / <code>.pdf</code>, with screenshots and explanation.</li>
+      <li><b>Video</b>: demo of the whole project, uploaded to Google Drive, link put in the report.</li>
+      <li><b>No extension, no makeup</b> (it is part of EC-1).</li>
+    </ul>
+    <div class="warn"><b>Conflict to watch:</b> the PDF says "only one student uploads for the group".
+      In class (session 5) the professor said that line was a copy-paste mistake and <b>every member uploads the same file</b>.
+      Safest: every member uploads the same file. If unsure, email the professor.</div>
+  </div>
+
+  <h3>What the professor's "best report" from last batch looked like</h3>
+  <div class="card">
+    <div class="flowline" style="font-size:13px">
+      <div class="stage">Problem</div><div class="stage">Objectives</div><div class="stage">Architecture by layer</div>
+      <div class="stage">Flow diagram</div><div class="stage">Code + structure</div><div class="stage">Prefect screenshots</div>
+      <div class="stage">Cleaning numbers</div><div class="stage">EDA</div><div class="stage">API evidence</div>
+    </div>
+    <p class="muted">Our report (Phase 5) follows this order, then adds a table mapping each section back to steps 1.1 to 3.3 so the grader can tick boxes quickly.</p>
+  </div>
+</section>
+
+<!-- ============================================================ STORY -->
+<section id="story">
+  <h2>The problem: which customers are about to leave?</h2>
+  <div class="card">
+    <p>A telecom company loses customers every month ("<b>churn</b>" = a customer cancels). Getting a new customer costs
+    several times more than keeping one. So the <b>retention team</b> wants a list, every week, of customers likely to leave,
+    and the reasons, so they can call them or offer a better plan.</p>
+    <p>That is a <b>binary classification</b> problem: for every customer, predict <code>Churn = Yes</code> or <code>No</code>.</p>
+    <div class="analogy"><b>SDE analogy:</b> like predicting which users will cancel a SaaS subscription from their usage
+    logs and billing plan, so customer success can step in before they leave.</div>
+  </div>
+
+  <h3>The data, one row = one customer</h3>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <tr><th>customerID</th><th>gender</th><th>tenure (months)</th><th>Contract</th><th>MonthlyCharges</th><th>TotalCharges</th><th>Churn</th></tr>
+      <tr><td>7590-VHVEG</td><td>Female</td><td>1</td><td>Month-to-month</td><td>29.85</td><td>29.85</td><td>No</td></tr>
+      <tr><td>5575-GNVDE</td><td>Male</td><td>34</td><td>One year</td><td>56.95</td><td>1889.50</td><td>No</td></tr>
+      <tr><td>3668-QPYBK</td><td>Male</td><td>2</td><td>Month-to-month</td><td>53.85</td><td>108.15</td><td style="color:var(--red);font-weight:600">Yes</td></tr>
+      <tr><td>4472-LVYGI</td><td>…</td><td>0</td><td>…</td><td>52.55</td><td style="color:var(--red)">(blank!)</td><td>No</td></tr>
+    </table>
+    <p class="muted">Plus 14 more columns: services (phone, internet, streaming, tech support...) and billing (paperless, payment method).
+    3 numeric features, 16 categorical ones, 1 target (<code>Churn</code>), 1 id.</p>
+  </div>
+
+  <h3>Click a question to see the first answer from the data</h3>
+  <div class="q"><b>1. Does the contract type matter?</b><br><button class="btn ghost" onclick="this.parentElement.classList.toggle('open')">Show</button>
+    <div class="a">
+      <div>Month-to-month: 42.7% churn</div><div class="bar"><div style="width:42.7%"></div></div>
+      <div>One year: 11.3%</div><div class="bar"><div style="width:11.3%"></div></div>
+      <div>Two year: 2.8%</div><div class="bar"><div style="width:2.8%"></div></div>
+      <p>Month-to-month customers leave <b>15 times</b> as often as two-year ones. A clear lever: offer a discount to switch to yearly.</p>
+    </div></div>
+  <div class="q"><b>2. Do new customers leave more?</b><br><button class="btn ghost" onclick="this.parentElement.classList.toggle('open')">Show</button>
+    <div class="a">
+      <div>First year: 47.4%</div><div class="bar"><div style="width:47.4%"></div></div>
+      <div>1 to 2 years: 28.7%</div><div class="bar"><div style="width:28.7%"></div></div>
+      <div>2 to 4 years: 20.4%</div><div class="bar"><div style="width:20.4%"></div></div>
+      <div>4 to 6 years: 9.5%</div><div class="bar"><div style="width:9.5%"></div></div>
+      <p>The first year is the danger zone. This is why we "bin" tenure into bands in EDA (step 1.4).</p>
+    </div></div>
+  <div class="q"><b>3. Which features matter most overall?</b><br><button class="btn ghost" onclick="this.parentElement.classList.toggle('open')">Show</button>
+    <div class="a" id="q3answer">
+      <p><b>Link to churn, by category (Cramér's V, 0 = none, 1 = perfect):</b></p>
+      <div>Contract 0.410</div><div class="bar"><div style="width:41%"></div></div>
+      <div>OnlineSecurity 0.347</div><div class="bar"><div style="width:34.7%"></div></div>
+      <div>TechSupport 0.343</div><div class="bar"><div style="width:34.3%"></div></div>
+      <p><b>Numbers vs churn (point-biserial):</b> tenure −0.352 (longer = less churn), MonthlyCharges +0.193 (pricier = more churn), TotalCharges −0.199.</p>
+      <p><b>Random-forest importance, top 5:</b> TotalCharges 0.173, MonthlyCharges 0.150, tenure 0.145, Contract = month-to-month 0.061, TechSupport = No 0.030.</p>
+      <div class="note">Careful when you explain this: random forests favour columns with many distinct values (the 3 numeric ones), which is why even <code>gender_Male</code> sneaks into the top 10 although gender has no effect on churn (26.9% vs 26.2%). For the story, use Cramér's V and the model's weights: <b>short tenure, month-to-month contract, no security/tech support, fibre internet, electronic-check payment</b> = high risk.</div>
+    </div></div>
+
+  <div class="note"><b>Why accuracy alone is a trap:</b> 73.5% of customers stay. A "model" that always says "No" is already 73.5% accurate and completely useless.
+  So we judge the model mainly on <b>recall</b>: of the customers who really left, how many did we catch?</div>
+</section>
+
+<!-- ============================================================ ARCH -->
+<section id="arch">
+  <h2>Architecture: click any box</h2>
+  <p class="muted">Five layers, the same ones the professor's reference report used. Data flows top to bottom.</p>
+  <div class="arch" id="archDiagram"></div>
+  <div class="card" id="archDetail"><p class="muted">Click a box above to see what it does.</p></div>
+  <div class="note"><b>The one design rule that matters:</b> the data steps (ingest, quality, preprocess, EDA, charts, train) are
+  plain Python functions that know nothing about Prefect. Prefect only <i>wraps</i> them. That is why the tests run in seconds
+  without internet, and why we could swap Prefect for Airflow by changing one file.</div>
+</section>
+
+<!-- ============================================================ PIPE -->
+<section id="pipe">
+  <h2>Pipeline walk-through: one run, step by step</h2>
+  <p class="muted">Real numbers from the full dataset (7,043 rows). Press <b>Next</b>, or click a stage.</p>
+  <div class="flowline" id="stages"></div>
+  <div style="display:flex; gap:8px; margin-bottom:8px">
+    <button class="btn ghost" id="prevStage">◀ Back</button>
+    <button class="btn" id="nextStage">Next ▶</button>
+  </div>
+  <div class="card" id="stageDetail"></div>
+</section>
+
+<!-- ============================================================ DEMOS -->
+<section id="demos">
+  <h2>Try it: the ideas inside the code</h2>
+
+  <h3>Demo 1: the "growing batch" (why the dashboard looks alive)</h3>
+  <div class="card">
+    <p>If every 2-minute run read the same 7,043 rows, every run would show identical numbers. Boring, and nothing to monitor.
+    So run number <i>n</i> reads the first <code>1000 + 250 × n</code> rows, as if new customers arrived since the last run.</p>
+    <label>Run number: <b id="runN">0</b> (clock time ≈ <b id="runT">0</b> min after start)</label>
+    <input type="range" id="runSlider" min="0" max="30" value="0">
+    <div class="bar" style="height:28px"><div id="runBar"></div></div>
+    <p id="runText"></p>
+    <p class="muted">Setting: <code>batch.mode: growing</code> in <code>pipeline.yaml</code>. Switch to <code>full</code> and every run reads everything.</p>
+  </div>
+
+  <h3>Demo 2: filling a missing value (imputation)</h3>
+  <div class="card">
+    <p>11 customers have a blank <code>TotalCharges</code>. All 11 have <code>tenure = 0</code>: they joined this month and haven't been billed yet.
+    A model can't use a blank, so we <b>impute</b> (fill) it. Pick a strategy:</p>
+    <div class="chips" id="impChips">
+      <button class="on" data-v="median">Median</button>
+      <button data-v="mean">Mean</button>
+      <button data-v="zero">Zero</button>
+    </div>
+    <p id="impText"></p>
+  </div>
+
+  <h3>Demo 3: catching an outlier (IQR capping)</h3>
+  <div class="card">
+    <p>Outlier = a value far away from the rest (often a typo). Rule used: take the middle 50% of values (Q1 to Q3, the <b>IQR</b> box),
+    and anything beyond <b>1.5 × IQR</b> outside it gets pulled back to that "fence". Drag a new customer's <code>MonthlyCharges</code>:</p>
+    <input type="range" id="olSlider" min="0" max="400" value="70">
+    <div class="numline" id="numline">
+      <div class="axis"></div>
+    </div>
+    <p id="olText"></p>
+    <p class="muted">Real fences for MonthlyCharges: Q1 = 35.50, Q3 = 89.85, IQR = 54.35, upper fence = 171.38. Every real customer is inside (max 118.75), so <b>0 values were capped</b>.
+    The check still runs every time: it protects us when bad data arrives later.</p>
+  </div>
+</section>
+
+<!-- ============================================================ PROGRESS -->
+<section id="progress-tab">
+  <h2>Progress: phases and tasks</h2>
+  <p class="muted">Click a phase to open its tasks. ✔ = done and tested.</p>
+  <div id="phases"></div>
+</section>
+
+<!-- ============================================================ JOURNEY -->
+<section id="journey">
+  <h2>Journey log: what happened, and why</h2>
+  <div class="timeline" id="timeline"></div>
+  <h3>Decisions you should be able to defend in the viva / video</h3>
+  <div class="card">
+    <table>
+      <tr><th>Decision</th><th>Why</th></tr>
+      <tr><td>Prefect Cloud as the orchestrator</td><td>It is the course's tool. The assignment's words ("flow", "deployment", "built-in APIs") are Prefect terms.</td></tr>
+      <tr><td>Telco churn dataset</td><td>Public, 7,043 rows, has numeric and categorical columns, real missing values, and a clear yes/no target.</td></tr>
+      <tr><td>Everything driven by one config file</td><td>Changing the dataset is a config edit, not a code change. Tests use a tiny fake dataset through the same config.</td></tr>
+      <tr><td>Each run gets its own folder</td><td>Every run can be explained and compared later (the "reproducibility" idea from session 5).</td></tr>
+      <tr><td>Growing batch</td><td>Makes 2-minute runs show data arriving and metrics moving, so there is something to monitor.</td></tr>
+      <tr><td>Fail fast only on a broken contract</td><td>A missing column stops the run (retrying won't fix it). Other problems are recorded as failed checks so the run still shows on the dashboard.</td></tr>
+      <tr><td>Clip outliers instead of deleting rows</td><td>A customer with a big bill is still a customer. Clipping keeps the row and removes the extreme value's pull.</td></tr>
+      <tr><td>Logistic regression, judged on recall</td><td>Simple and explainable. Missing a leaver costs more than a wasted offer.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ YOU -->
+<section id="you">
+  <h2>Your to-do (only you or your group can do these)</h2>
+  <p class="muted">Ticks are saved in this browser only.</p>
+  <div class="card" id="todoList"></div>
+</section>
+
+<!-- ============================================================ WORDS -->
+<section id="words">
+  <h2>Words you'll hear (click to flip)</h2>
+  <div class="grid" id="terms"></div>
+  <h2 style="margin-top:28px">Quick self-quiz</h2>
+  <p class="muted">Try answering out loud first, then reveal.</p>
+  <div id="quiz"></div>
+  <h3>Interview angle (one-minute answer)</h3>
+  <div class="card">
+    <p>"I built a churn data pipeline orchestrated by Prefect Cloud. Every two minutes it ingests a new batch of customer data,
+    runs quality gates (schema, completeness, validity, uniqueness), cleans it (duplicates, imputation, outlier capping, scaling),
+    runs EDA and trains a logistic regression model. Every run writes versioned artifacts and logs to the Prefect dashboard.
+    A FastAPI service exposes predictions and pipeline status, and a typed client reads flow, deployment and run details from
+    the Prefect REST API. The core is pure Python functions, so it is fully unit-tested offline, and CI runs the tests on every push."</p>
+  </div>
+</section>
+
+</main>
+<footer>ChurnOps · Assignment 1 guide · updated after each phase · last update: <span id="updated"></span></footer>
+
+<script>
+/* ------------------------------------------------------------------ data (update after each phase) */
+const LAST_UPDATE = "30-Nov-2026, Phases 3 and 4 done, Phase 5 (submission) in progress · due 8-Dec-2026";
+
+const PHASES = [
+  { name: "0 Foundation", state: "done", tasks: [
+      ["Project skeleton, config file, settings, run folders", true],
+      ["Command line shell (churnops doctor)", true] ] },
+  { name: "1 Data in (1.1, 1.2, 1.3)", state: "done", tasks: [
+      ["1.1 Business understanding (docs/BUSINESS.md)", true],
+      ["1.2 Ingestion: download, checksum, blank → missing, growing batch", true],
+      ["1.3 Quality gates: schema, completeness, validity, uniqueness", true],
+      ["1.3 Pre-processing: summary stats, types, missing, duplicates, imputation, outliers, normalisation", true] ] },
+  { name: "2 Insight + model (1.4 + class)", state: "done", tasks: [
+      ["2.1 EDA numbers: correlations, Cramér's V, point-biserial, binning, encoding, feature importance", true],
+      ["2.2 Charts: univariate + bivariate, safe on tiny batches", true],
+      ["2.3 Churn model: logistic regression, recall / ROC-AUC, saved per run", true] ] },
+  { name: "3 DataOps (1.5)", state: "done", tasks: [
+      ["3.1 Prefect flow of 7 tasks, logs + 4 artifacts per run", true],
+      ["3.2 2-minute schedule on Prefect Cloud (5+ runs, all green), runbook", true],
+      ["Dashboard screenshots (you)", false] ] },
+  { name: "4 API access (3.1, 3.2, 3.3 + class)", state: "done", tasks: [
+      ["4.1 Prefect Cloud REST client, every path checked live (docs/API.md)", true],
+      ["4.2 Details report: 6 application details, console + HTML, call evidence", true],
+      ["4.3 Own FastAPI service: /health, /runs, /pipeline/status, POST /predict, Swagger", true],
+      ["4.4 api-report command + Postman collection: 20 requests, all pass live", true],
+      ["Postman + Swagger screenshots (you)", false] ] },
+  { name: "5 Submission (a, b + class)", state: "now", tasks: [
+      ["5.1 GitHub Actions workflow + README (written)", true],
+      ["5.1 Group GitHub repo created, code pushed, Actions green (group)", false],
+      ["5.2 Report draft in the professor's layout + contributions table", false],
+      ["5.2 25 screenshots, BITS IDs, export Group 80 .docx/.pdf (group)", false],
+      ["5.3 Video shot list (written)", true],
+      ["5.3 Record, upload to Drive, every member uploads by 8 Dec (group)", false] ] },
+];
+
+const TIMELINE = [
+  ["26-Nov-2026", "Spec and plan written", "Read the assignment, chose Prefect Cloud + the Telco churn dataset, verified Prefect installs on this Windows-ARM laptop (it needs <code>--only-binary</code>), designed the 6 phases. Built Phase 0: config, settings, run folders, command line."],
+  ["28-Nov-2026", "Session 5 in class", "The professor showed the expected shape: ingest → pre-process → EDA → <b>train a model</b> → artifacts → <b>own REST API (FastAPI, Swagger/Postman)</b> → Prefect dashboard, code on <b>GitHub</b>. Also: every member uploads the submission."],
+  ["30-Nov-2026", "Plan updated from class", "Moved the model, the FastAPI service and GitHub Actions CI from 'optional' into the graded scope. Added duplicate removal and outlier capping to pre-processing, and the report layout from the professor's example."],
+  ["30-Nov-2026", "Phase 1 built", "Business doc, ingestion, quality gates, pre-processing, <code>fetch-data</code> and <code>run-once</code>. 63 tests green. Real data: checksum matches, 7,043 → 7,043 rows (no duplicates, no outliers), 11 blank TotalCharges filled with the median 1,397.48."],
+  ["30-Nov-2026", "Prefect Cloud connected", "Account created, workspace <code>ravi-raj-ladha/default</code> found through the API, <code>.env</code> filled, Prefect command line logged in."],
+  ["30-Nov-2026", "Phase 5 started", "GitHub Actions CI, README with Group 80, video shot list split by workstream; report draft in progress. Due date confirmed: <b>8 Dec 2026</b>."],
+  ["30-Nov-2026", "Phase 4 built", "Prefect REST client (every path checked live first), details page with 6 details, own FastAPI service (Swagger, POST /predict), Postman collection of 20 requests. Replayed live: <b>20/20</b> expected status codes, including 401 wrong key, 404 unknown id, 422 bad body. 130 tests."],
+  ["30-Nov-2026", "Phase 3 built", "Pipeline is a Prefect flow of 7 tasks; served on Prefect Cloud every 120 s: 5+ scheduled runs, all Completed, ~7 s each. Deployment tagged <code>group-80</code>. 90 tests."],
+  ["30-Nov-2026", "Phase 2 built", "EDA (correlations, Cramér's V, point-biserial, binning, one-hot encoding, random-forest importance), 10 charts per run, and a logistic-regression churn model saved per run. 87 tests green. Full data: Contract is the strongest link to churn (V = 0.41); the model catches <b>78% of leavers</b> (recall 0.783) with ROC-AUC 0.841."],
+];
+
+const TODOS = [
+  ["ask-group", "Get your group to agree on the dataset (Telco churn) and tell them the plan. Share this page or <code>docs/BUSINESS.md</code>."],
+  ["rotate-key", "Rotate the Prefect API key (it was pasted in a chat once): Prefect Cloud → profile → API Keys → new key → put it in <code>.env</code> → delete the old one."],
+  ["group-info", "Group 80, due 8 Dec. Collect every member's BITS ID and workstream (shared doc, 'Who does what')."],
+  ["screens", "Take the screenshots listed in <code>docs/report/SCREENSHOTS.md</code> (Prefect dashboard, Swagger, Postman, VS Code, GitHub Actions). Hide the API key."],
+  ["video", "Record the video with <code>docs/report/VIDEO_SCRIPT.md</code>, upload to Drive, link on the report cover; every member uploads."],
+  ["github", "Create the group's GitHub repo (or get added to it). Needed for Phase 5."],
+  ["read", "Read this page fully, then open <code>src/churnops/preprocess.py</code> and match each function to step 1.3."],
+  ["quiz", "Do the quiz in tab 10 out loud. You will have to explain this in the video."],
+  ["prof-template", "Ask the professor for the 'best report from last batch' she said she would share."],
+];
+
+/* ------------------------------------------------------------------ tabs */
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === b.dataset.tab));
+  window.scrollTo({ top: 0 });
+});
+document.getElementById("updated").textContent = LAST_UPDATE;
+
+/* ------------------------------------------------------------------ header progress */
+document.getElementById("progress").innerHTML = PHASES.map(p =>
+  `<span class="${p.state === "done" ? "done" : p.state === "now" ? "now" : ""}">${p.state === "done" ? "✔ " : p.state === "now" ? "▶ " : ""}${p.name.split(" (")[0]}</span>`).join("");
+
+/* ------------------------------------------------------------------ asked table */
+const ASKED = [
+  ["1.1", "pdf", "Business understanding", "Pick a real business problem.", "Predict which telecom customers will leave, and why (<code>docs/BUSINESS.md</code>).", "done"],
+  ["1.2", "pdf", "Data ingestion", "Get a public dataset big enough to mean something.", "Telco churn, 7,043 × 21, downloaded once, checksum verified (<code>ingest.py</code>).", "done"],
+  ["1.3", "pdf", "Pre-processing", "Summary stats, missing values, fill numeric gaps, show data types, normalise.", "All of it, in <code>preprocess.py</code>. Saved as <code>preprocess.json</code> per run.", "done"],
+  ["1.3+", "class", "Duplicates, outliers, row counts", "Professor wants cleaning numbers like '5000 → 4600'.", "Duplicate removal + IQR capping; rows in → rows out recorded. Our data: 7,043 → 7,043 (it was clean; we say so).", "done"],
+  ["1.4", "pdf", "EDA", "Correlations, numeric vs categorical links, binning, encoding, feature importance, univariate + bivariate charts.", "<code>eda.py</code> + <code>charts.py</code>: 4 kinds of correlation/association, 2 binned columns, one-hot encoding, top-10 importance, 10 charts per run.", "done"],
+  ["model", "class", "Train a model", "Professor's example trains linear regression / random forest.", "Logistic regression (<code>train.py</code>), saved every run. Full data: recall 0.783, ROC-AUC 0.841.", "done"],
+  ["1.5", "pdf", "DataOps", "Automate 1.3 + 1.4, run every 2 minutes, log everything, show on a cloud dashboard.", "Prefect flow served from our machine, scheduled by Prefect Cloud every 120 s, logs + artifacts on the dashboard. Running.", "done"],
+  ["3.1", "pdf", "Retrieve details via built-in APIs", "Use the platform's own APIs to read flow, deployment, etc.", "Typed client over the Prefect Cloud REST API (<code>api/client.py</code>), paths checked live (<code>docs/API.md</code>).", "done"],
+  ["3.2", "pdf", "Display at least 4 details", "Show what you read.", "Six: flow, deployment + schedule, recent runs, success rate, logs, artifacts. <code>churnops api-report --html</code>.", "done"],
+  ["3.3", "pdf", "API testing + documentation", "Use Postman (or similar), show requests, responses, status codes, screenshots.", "Postman collection, 20 requests, 200 / 401 / 404 / 422 all verified live. Screenshots: you.", "done"],
+  ["API", "class", "Own REST API layer", "GET/POST endpoints (prediction, status, history) shown in Swagger / Postman.", "FastAPI service: <code>/health</code>, <code>/runs</code>, <code>/pipeline/status</code>, <code>POST /predict</code>. <code>churnops api-serve</code>, Swagger at /docs.", "done"],
+  ["git", "class", "GitHub + CI", "Code on GitHub; course shows GitHub Actions.", "Actions workflow written (<code>.github/workflows/ci.yaml</code>); needs the group repo.", "now"],
+  ["a", "pdf", "Report", "Word/PDF with screenshots, explanation, each member's contribution.", "<code>docs/report/REPORT.md</code>, professor's layout; being drafted.", "now"],
+  ["b", "pdf", "Video", "Demo of the whole project on Google Drive.", "Shot list written (<code>docs/report/VIDEO_SCRIPT.md</code>), split by member. Recording: group.", "now"],
+];
+const STATUS_PILL = { done: '<span class="pill done">done</span>', now: '<span class="pill next">in progress</span>', todo: '<span class="pill todo">to do</span>' };
+function renderAsked(filter) {
+  const rows = ASKED.filter(r => filter === "all" || r[1] === filter).map(r =>
+    `<tr><td><b>${r[0]}</b><br><span class="pill ${r[1]}">${r[1] === "pdf" ? "PDF" : "class"}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${STATUS_PILL[r[5]]}</td></tr>`).join("");
+  document.getElementById("askTable").innerHTML = "<tr><th>#</th><th>Requirement</th><th>In plain words</th><th>Our answer</th><th>Status</th></tr>" + rows;
+}
+document.querySelectorAll("#askChips button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#askChips button").forEach(x => x.classList.toggle("on", x === b));
+  renderAsked(b.dataset.f);
+});
+renderAsked("all");
+
+/* ------------------------------------------------------------------ architecture */
+const ARCH = [
+  ["Presentation", [
+    ["cli", "Command line", "done", "The commands you type: <code>doctor</code>, <code>fetch-data</code>, <code>run-once</code>, later <code>serve</code>, <code>api-report</code>, <code>api-serve</code>.", "src/churnops/cli.py", "A <code>package.json</code> scripts section: one entry point for every job."],
+    ["report", "Details page (3.2)", "done", "A console table and a static HTML page showing six details read from Prefect Cloud's API.", "src/churnops/api/report.py", "An admin status page built from an external API."],
+    ["swagger", "Swagger / Postman", "done", "Interactive API docs at <code>/docs</code> and a Postman collection to prove status codes (3.3).", "postman/", "Exactly what you'd ship with any REST backend."] ]],
+  ["API", [
+    ["service", "Own FastAPI service", "done", "Our REST API: <code>GET /health</code>, <code>GET /runs</code>, <code>GET /runs/latest</code>, <code>GET /pipeline/status</code>, <code>POST /predict</code> (send a customer, get churn probability).", "src/churnops/service.py", "A normal backend service in front of a model file and a status DB."],
+    ["client", "Prefect REST client (3.1)", "done", "Reads flows, deployments, runs, logs and artifacts from Prefect Cloud's own REST API with your API key.", "src/churnops/api/client.py", "A typed SDK wrapper around a third-party API (like a Stripe client)."] ]],
+  ["Orchestration", [
+    ["flow", "Prefect flow + schedule (1.5)", "done", "Wraps every data step as a Prefect <b>task</b> inside one <b>flow</b>. <code>serve()</code> registers a <b>deployment</b> that Prefect Cloud triggers every 120 seconds.", "src/churnops/flow.py", "flow = main(), task = function with retries, deployment = cron entry."],
+    ["cloud", "Prefect Cloud", "done", "The managed service: schedule, run history, task states, logs, artifacts, dashboard, REST API. Connected on 30-Nov-2026 (workspace ravi-raj-ladha/default).", "app.prefect.cloud", "Jenkins / GitHub Actions UI, but for data jobs."] ]],
+  ["Data steps", [
+    ["ingest", "Ingest (1.2)", "done", "Downloads the CSV once, verifies its sha256 checksum, turns blank numbers into 'missing', picks this run's batch.", "src/churnops/ingest.py", "A fetch with integrity check, like verifying a package hash."],
+    ["quality", "Quality gates", "done", "Schema (all columns present), completeness (row count, % missing), validity (target values, class balance), uniqueness (repeated ids).", "src/churnops/quality.py", "Input validation / contract tests at an API boundary."],
+    ["prep", "Pre-process (1.3)", "done", "Summary stats, data types, missing report, remove duplicates, fill numeric gaps (median), cap outliers (IQR), normalise (min-max 0 to 1).", "src/churnops/preprocess.py", "Sanitising and normalising user input before storing it."],
+    ["eda", "EDA + charts (1.4)", "done", "Correlations, Cramér's V (category ↔ churn), point-biserial (number ↔ churn), binning, encoding, feature importance, univariate and bivariate charts.", "src/churnops/eda.py, charts.py", "Profiling a system before optimising it: measure first."],
+    ["train", "Train model", "done", "Logistic regression on the encoded, scaled data. Metrics: accuracy, precision, recall, F1, ROC-AUC. Saved as model.joblib.", "src/churnops/train.py", "Training = a slow compile; the model file = the binary."] ]],
+  ["Artifacts + observability", [
+    ["runs", "Run folders", "done", "<code>artifacts/runs/&lt;run_id&gt;/</code> with JSON results, charts, model and a manifest listing every file.", "src/churnops/runs.py", "Build artifacts per CI run, kept for audit and comparison."],
+    ["logs", "Logs + artifacts on dashboard", "done", "Every task logs its headline numbers; the flow publishes a markdown summary and tables to Prefect Cloud.", "src/churnops/flow.py", "Structured logs + a build summary page."] ]],
+];
+const ST_TXT = { done: '<span class="pill done">done</span>', now: '<span class="pill next">building now</span>', todo: '<span class="pill todo">to do</span>', "todo-partial": '<span class="pill next">partly done</span>' };
+document.getElementById("archDiagram").innerHTML = ARCH.map(([layer, boxes]) =>
+  `<div class="layer"><div class="lname">${layer}</div><div class="boxes">${boxes.map(b =>
+    `<div class="box" data-id="${b[0]}"><b>${b[1]}</b><span class="st">${ST_TXT[b[2]]}</span></div>`).join("")}</div></div>`).join("");
+const ARCH_BY_ID = {}; ARCH.forEach(([layer, boxes]) => boxes.forEach(b => ARCH_BY_ID[b[0]] = [layer, ...b]));
+document.querySelectorAll(".box").forEach(el => el.onclick = () => {
+  document.querySelectorAll(".box").forEach(x => x.classList.toggle("sel", x === el));
+  const [layer, , title, st, what, file, analogy] = ARCH_BY_ID[el.dataset.id];
+  document.getElementById("archDetail").innerHTML =
+    `<h3 style="margin-top:0">${title} ${ST_TXT[st]}</h3><p class="muted">Layer: ${layer} · File: <code>${file}</code></p><p>${what}</p><div class="analogy"><b>SDE analogy:</b> ${analogy}</div>`;
+});
+
+/* ------------------------------------------------------------------ pipeline stepper */
+const STAGES = [
+  ["Ingest", "1.2", `<p>Read <code>telco_churn.csv</code> (downloaded once, sha256 <code>16320c9c…5e91</code> verified).</p>
+     <ul><li>7,043 rows × 21 columns.</li><li>11 cells in <code>TotalCharges</code> are a single space <code>" "</code>. Pandas would read the whole column as text.
+     We convert blanks to proper "missing" (NaN) so the column becomes numeric.</li>
+     <li>Growing batch: run 0 reads 1,000 rows, run 1 reads 1,250, and so on.</li></ul>
+     <div class="analogy">Like parsing a request body: reject garbage, normalise empty strings to null.</div>`],
+  ["Quality", "gates", `<table><tr><th>Gate</th><th>Check</th><th>Result</th></tr>
+     <tr><td>Schema</td><td>All 21 configured columns present</td><td>✔ (a missing one stops the run)</td></tr>
+     <tr><td>Completeness</td><td>At least 5,000 rows · % missing per column</td><td>✔ 7,043 · TotalCharges 11 (0.2%)</td></tr>
+     <tr><td>Validity</td><td>Target is only Yes/No · minority class ≥ 5%</td><td>✔ Yes = 26.5%</td></tr>
+     <tr><td>Uniqueness</td><td>No repeated customerID</td><td>✔ 0 repeats</td></tr></table>
+     <p class="muted">Failed checks (other than schema) are recorded, not fatal, so the run still reaches the dashboard and you can see what went wrong.</p>`],
+  ["Pre-process", "1.3", `<ol><li><b>Describe</b>: summary statistics (count, mean, std, min, quartiles, max) and data types.</li>
+     <li><b>Duplicates</b>: 0 exact duplicate rows, 0 repeated ids.</li>
+     <li><b>Impute</b>: 11 missing TotalCharges filled with the median, <b>1,397.48</b>.</li>
+     <li><b>Outliers</b>: IQR fences computed for tenure, MonthlyCharges, TotalCharges. <b>0 values</b> outside.</li>
+     <li><b>Normalise</b>: min-max scaling, every numeric column becomes 0 to 1 (so 72 months of tenure doesn't drown 0.5 of something else).</li></ol>
+     <p><b>Rows: 7,043 → 7,043.</b> Two outputs: the <i>clean</i> frame (original units, for EDA and charts) and the <i>scaled</i> frame (for the model).</p>`],
+  ["EDA", "1.4", `<p>Runs on the <i>clean</i> frame (original units). Saved as <code>eda.json</code> + charts.</p>
+     <table><tr><th>Measure</th><th>Strongest result (full data)</th></tr>
+     <tr><td>Cramér's V (category ↔ churn)</td><td>Contract 0.410, OnlineSecurity 0.347, TechSupport 0.343</td></tr>
+     <tr><td>Point-biserial (number ↔ churn)</td><td>tenure −0.352, TotalCharges −0.199, MonthlyCharges +0.193</td></tr>
+     <tr><td>Binning</td><td>tenure: 47.4% churn in year 1 → 9.5% after 4 years</td></tr>
+     <tr><td>Importance (random forest)</td><td>TotalCharges, MonthlyCharges, tenure, Contract = month-to-month, TechSupport = No</td></tr></table>
+     <p>What each measure means:</p>
+     <ul><li><b>Pearson correlation</b> between the numeric columns (tenure ↔ TotalCharges is high: long customers paid more in total).</li>
+     <li><b>Cramér's V</b>: how strongly each category (Contract, PaymentMethod…) is linked to churn, 0 = none, 1 = perfect.</li>
+     <li><b>Point-biserial</b>: correlation between a number (tenure) and a yes/no (churn).</li>
+     <li><b>Binning</b>: tenure → "0-1 yr", "1-2 yr"…; MonthlyCharges → low / medium / high.</li>
+     <li><b>Encoding</b>: Yes/No → 1/0; multi-valued categories → one-hot columns.</li>
+     <li><b>Feature importance</b>: random forest ranking of which features predict churn.</li>
+     <li><b>Charts</b>: histograms, box plots, counts (univariate); churn rate per category, numeric vs churn (bivariate).</li></ul>`],
+  ["Train", "class", `<p>Logistic regression with balanced class weights, 80/20 stratified split (5,634 train / 1,409 test). Saved per run as <code>model.joblib</code> + <code>model.json</code>, used later by <code>POST /predict</code>.</p>
+     <table><tr><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr>
+     <tr><td>0.738</td><td>0.504</td><td><b>0.783</b></td><td>0.614</td><td>0.841</td></tr></table>
+     <p><b>Read it like this:</b> of 374 customers in the test set who really left, the model flagged <b>293</b> (recall 78%) and missed 81.
+     It also flagged 288 who stayed (that's why precision is ~50%: one in two calls is to a customer who wasn't leaving). For a retention call list that trade-off is fine.</p>
+     <p>Two sample customers: new, month-to-month, fibre, electronic check → <b>0.78</b> churn probability; 70 months on a two-year contract → <b>0.04</b>.</p>
+     <p class="muted">A random forest scored about the same (ROC-AUC 0.836), so the simpler, explainable model stays.</p>`],
+  ["Artifacts", "D6", `<p>Each run writes <code>artifacts/runs/&lt;run_id&gt;/</code>, e.g. <code>20261129T185651Z-d9a6</code>:</p>
+<pre>ingest.json       rows, columns, checksum, batch mode
+quality.json      every check, passed or not, with detail
+preprocess.json   stats, types, missing before/after, fills, outliers, scaling
+eda.json          correlations, associations, bins, importance
+*.png             10 charts: uni_*, bi_*, correlation_heatmap, feature_importance
+model.joblib      the trained model + the cleaning settings it needs
+model.json        model metrics
+manifest.json     list of files + headline numbers; its presence = "run finished"</pre>`],
+  ["Prefect Cloud", "1.5", `<p>Each step is a Prefect <b>task</b>, all inside one <b>flow</b>. <code>churnops serve</code> keeps a process running on our machine;
+     Prefect Cloud triggers it every 120 seconds. On the dashboard you'll see: the deployment with its 2-minute schedule, every flow run (green/red), each task's state and logs,
+     and artifacts (summary markdown, tables).</p>
+     <p><b>Live:</b> 5+ scheduled runs, one every 2 minutes, all Completed in ~7 s; each run reads 250 more rows than the last.</p>`],
+  ["APIs", "3.x", `<p>Two kinds, both built and tested live:</p><ul><li><b>Prefect's built-in REST API</b> (what 3.1 asks for): we read flow, deployment, recent runs, success rate, logs, artifacts and display them (3.2).</li>
+     <li><b>Our own FastAPI</b> (what class asked for): <code>POST /predict</code> with a customer's fields returns a churn probability; <code>GET /runs</code> shows history.</li></ul>
+     <p>Both in one Postman collection (20 requests): replayed live, 20/20 returned the expected status (200, 401 wrong key, 404 unknown id, 422 bad body). <code>/predict</code>: new month-to-month fibre customer 0.88, loyal two-year customer 0.04.</p>`],
+];
+let stageIdx = 0;
+function renderStage() {
+  document.getElementById("stages").innerHTML = STAGES.map((s, i) =>
+    `<div class="stage ${i < stageIdx ? "on" : ""} ${i === stageIdx ? "cur" : ""}" data-i="${i}">${s[0]}<br><span class="muted" style="font-weight:400;font-size:12px">${s[1]}</span></div>`).join("");
+  document.querySelectorAll("#stages .stage").forEach(el => el.onclick = () => { stageIdx = +el.dataset.i; renderStage(); });
+  const s = STAGES[stageIdx];
+  document.getElementById("stageDetail").innerHTML = `<h3 style="margin-top:0">Step ${stageIdx + 1} of ${STAGES.length}: ${s[0]} <span class="pill pdf">${s[1]}</span></h3>${s[2]}`;
+  document.getElementById("prevStage").disabled = stageIdx === 0;
+  document.getElementById("nextStage").disabled = stageIdx === STAGES.length - 1;
+}
+document.getElementById("prevStage").onclick = () => { stageIdx--; renderStage(); };
+document.getElementById("nextStage").onclick = () => { stageIdx++; renderStage(); };
+renderStage();
+
+/* ------------------------------------------------------------------ demo 1: growing batch */
+const TOTAL = 7043;
+function renderRun() {
+  const n = +document.getElementById("runSlider").value;
+  const rows = Math.min(TOTAL, 1000 + 250 * n);
+  document.getElementById("runN").textContent = n;
+  document.getElementById("runT").textContent = n * 2;
+  document.getElementById("runBar").style.width = (rows / TOTAL * 100) + "%";
+  document.getElementById("runText").innerHTML = rows === TOTAL
+    ? `<b>${rows.toLocaleString()} of ${TOTAL.toLocaleString()} rows</b>: the whole file. From here on every run sees all customers.`
+    : `<b>${rows.toLocaleString()} of ${TOTAL.toLocaleString()} rows</b> (${(rows / TOTAL * 100).toFixed(0)}%). The quality gate's "at least 5,000 rows" check is <i>skipped</i> in growing mode${rows < 5000 ? " (this batch is still below 5,000)" : ""}.`;
+}
+document.getElementById("runSlider").oninput = renderRun; renderRun();
+
+/* ------------------------------------------------------------------ demo 2: imputation */
+const IMP = {
+  median: ["1,397.48", "The middle value when all TotalCharges are sorted. Not pulled up by the few customers with very large totals. <b>This is what we use.</b>"],
+  mean: ["2,283.30", "The average. Big totals (up to 8,684.80) pull it up, so a brand-new customer would look like they had paid ~2,283 already. Less honest for skewed data."],
+  zero: ["0.00", "Arguably 'true' (they haven't paid yet), but it is a business rule, not a statistic. The assignment asks for imputation, so we use a statistic and note this in the report."],
+};
+function renderImp(v) {
+  document.getElementById("impText").innerHTML = `Blank <code>TotalCharges</code> becomes <b>${IMP[v][0]}</b>. ${IMP[v][1]}`;
+}
+document.querySelectorAll("#impChips button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#impChips button").forEach(x => x.classList.toggle("on", x === b));
+  renderImp(b.dataset.v);
+});
+renderImp("median");
+
+/* ------------------------------------------------------------------ demo 3: outliers */
+const Q1 = 35.5, Q3 = 89.85, IQR = Q3 - Q1, LO = Q1 - 1.5 * IQR, HI = Q3 + 1.5 * IQR, AXMIN = -60, AXMAX = 400;
+const pos = x => ((x - AXMIN) / (AXMAX - AXMIN) * 100) + "%";
+const nl = document.getElementById("numline");
+nl.innerHTML += `<div class="iqr" style="left:${pos(Q1)};width:calc(${pos(Q3)} - ${pos(Q1)})"></div>
+  <div class="fence" style="left:${pos(LO)}"><span>${LO.toFixed(1)}</span></div>
+  <div class="fence" style="left:${pos(HI)}"><span>${HI.toFixed(1)}</span></div>
+  <div class="dot" id="dotBefore"></div><div class="dot after" id="dotAfter"></div>`;
+function renderOl() {
+  const v = +document.getElementById("olSlider").value;
+  const capped = Math.min(Math.max(v, LO), HI);
+  document.getElementById("dotBefore").style.left = pos(v);
+  document.getElementById("dotAfter").style.left = pos(capped);
+  document.getElementById("olText").innerHTML = v > HI
+    ? `<span style="color:var(--amber)">●</span> ${v.toFixed(2)} is above the fence, so it is <b>capped</b> to <span style="color:var(--green)">●</span> <b>${HI.toFixed(2)}</b>. The customer stays in the data; only the extreme value is pulled in.`
+    : `<span style="color:var(--amber)">●</span> ${v.toFixed(2)} is inside the fences: <b>unchanged</b>. (Blue box = the middle 50% of customers, red lines = fences.)`;
+}
+document.getElementById("olSlider").oninput = renderOl; renderOl();
+
+/* ------------------------------------------------------------------ progress + timeline */
+const STATE_PILL = { done: '<span class="pill done">done</span>', now: '<span class="pill next">in progress</span>', todo: '<span class="pill todo">to do</span>' };
+document.getElementById("phases").innerHTML = PHASES.map(p => {
+  const done = p.tasks.filter(t => t[1]).length;
+  return `<details class="phase" ${p.state === "now" ? "open" : ""}><summary>${STATE_PILL[p.state]} Phase ${p.name} <span class="muted" style="font-weight:400">· ${done}/${p.tasks.length}</span></summary>
+    <ul>${p.tasks.map(t => `<li class="${t[1] ? "ok" : "no"}">${t[0]}</li>`).join("")}</ul></details>`;
+}).join("");
+document.getElementById("timeline").innerHTML = TIMELINE.map(t =>
+  `<div class="tl"><div class="date">${t[0]}</div><b>${t[1]}</b><div>${t[2]}</div></div>`).join("");
+
+/* ------------------------------------------------------------------ to-do (saved in localStorage) */
+const saved = JSON.parse(localStorage.getItem("churnops-todo") || "{}");
+document.getElementById("todoList").innerHTML = TODOS.map(([id, text]) =>
+  `<label class="todo-item"><input type="checkbox" data-id="${id}" ${saved[id] ? "checked" : ""}><span>${text}</span></label>`).join("");
+document.querySelectorAll("#todoList input").forEach(cb => cb.onchange = () => {
+  saved[cb.dataset.id] = cb.checked; localStorage.setItem("churnops-todo", JSON.stringify(saved));
+});
+
+/* ------------------------------------------------------------------ glossary + quiz */
+const TERMS = [
+  ["Churn", "A customer leaving (cancelling). Our target column, Yes/No."],
+  ["Pipeline", "A fixed sequence of steps data goes through: ingest → clean → analyse → train."],
+  ["DataOps", "DevOps ideas (automation, testing, monitoring) applied to data, because data changes even when code doesn't."],
+  ["Flow (Prefect)", "The whole workflow, a Python function with @flow. Like main()."],
+  ["Task (Prefect)", "One step inside a flow, with its own state, logs and retries. A function with @task."],
+  ["Deployment", "A flow + its schedule and settings, so Prefect can run it on its own. Like a cron entry."],
+  ["Artifact", "An output saved from a run (JSON, chart, model, a summary shown on the dashboard)."],
+  ["Imputation", "Filling a missing value with a sensible guess (here: the median)."],
+  ["Normalisation", "Rescaling numbers to a common range (0 to 1) so big-number columns don't dominate."],
+  ["IQR", "Inter-quartile range: the spread of the middle 50% of values (Q3 − Q1). Used to spot outliers."],
+  ["Cramér's V", "0-to-1 strength of link between two categorical columns (e.g. Contract and Churn)."],
+  ["Point-biserial", "Correlation between a number and a yes/no column (e.g. tenure and churn)."],
+  ["One-hot encoding", "Turn a category with k values into k columns of 0/1, so a model can read it."],
+  ["Feature importance", "A ranking of which input columns help the model predict the target most."],
+  ["Recall", "Of all customers who really left, the share we flagged. Our main model metric."],
+  ["ROC-AUC", "0.5 = coin flip, 1.0 = perfect ranking of leavers above stayers."],
+  ["REST API", "HTTP endpoints (GET to read, POST to send) returning JSON."],
+  ["HTTP status codes", "200 OK, 401 bad/missing key, 404 not found, 422 bad input, 503 service unavailable."],
+];
+document.getElementById("terms").innerHTML = TERMS.map(([t, d]) =>
+  `<div class="term" onclick="this.classList.toggle('flip')"><b>${t}</b><div class="front-hint muted" style="font-size:13px">click to reveal</div><div class="back">${d}</div></div>`).join("");
+
+const QUIZ = [
+  ["Why is 'DataOps' needed when we already have DevOps?", "Because in data systems the code can stay the same while the result breaks, since the <b>data</b> changed (missing values, new formats, drift). So we test the data too (quality gates), not just the code."],
+  ["What does our pipeline do when a configured column is missing from the file? And when there are duplicate ids?", "Missing column = broken data contract → the run <b>fails fast</b> (retrying won't fix it). Duplicate ids = recorded as a failed check, the run continues, and pre-processing removes them."],
+  ["Why did 11 TotalCharges values become missing, and what did we fill them with?", "They were a blank space because those customers had tenure 0 (not billed yet). Converted to NaN at load, then filled with the median 1,397.48."],
+  ["Our data had 0 duplicates and 0 outliers. Why keep those steps?", "The pipeline runs on future data too. The checks are what keep it safe when bad data shows up; the report says honestly that this dataset was clean."],
+  ["Why is accuracy a bad main metric here?", "73.5% of customers stay, so always predicting 'No' scores 73.5% accuracy and catches no one. Recall on leavers is what the business needs."],
+  ["Flow vs deployment vs task, one line each.", "Task = one step. Flow = all the steps in order. Deployment = the flow + its schedule (every 120 s) so Prefect Cloud can trigger it."],
+  ["Name the 2 kinds of API in this project.", "Prefect Cloud's built-in REST API (assignment 3.1–3.3: read flow, deployment, runs) and our own FastAPI service (class: predictions, run history, status)."],
+];
+document.getElementById("quiz").innerHTML = QUIZ.map(([q, a], i) =>
+  `<div class="q"><b>Q${i + 1}. ${q}</b><br><button class="btn ghost" onclick="this.parentElement.classList.toggle('open')">Reveal answer</button><div class="a">${a}</div></div>`).join("");
+</script>
+</body>
+</html>
