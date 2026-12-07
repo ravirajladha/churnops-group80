@@ -4,6 +4,11 @@ All commands run in the project folder (`assignments/assignment-1`) on Windows.
 
 ## One-time setup
 
+Every group member can do this with their own free account, so anyone can run the full demo.
+
+0. Sign up at https://app.prefect.cloud (free tier). Note the two ids in the address bar:
+   `app.prefect.cloud/account/<ACCOUNT_ID>/workspace/<WORKSPACE_ID>`. Create a key: profile menu →
+   API keys → Create (starts with `pnu_`, shown once).
 1. `.env` holds `PREFECT_API_KEY`, `PREFECT_ACCOUNT_ID`, `PREFECT_WORKSPACE_ID`, `PREFECT_API_URL`
    (copy `.env.example`; never commit or screenshot it).
 2. Log the Prefect CLI in once: `.venv\Scripts\prefect.exe cloud login -k <key> --workspace "<account>/default"`.

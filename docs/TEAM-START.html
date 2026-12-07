@@ -151,7 +151,7 @@
 
 <!-- ================================================= 2. SETUP -->
 <section id="setup">
-  <h2>Set it up on your laptop (about 15 minutes)</h2>
+  <h2>Set it up on your laptop (about 15 minutes, plus 10 for your own Prefect Cloud)</h2>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <span>Your laptop: <span class="switch" id="osSwitch">
@@ -176,7 +176,13 @@
   <details><summary><code>fetch-data</code> fails</summary>
     <p>It downloads a CSV from GitHub, so it needs internet. Office networks sometimes block it; try a phone hotspot.</p></details>
   <details><summary><code>/pipeline/status</code> shows 503 in Swagger or Postman</summary>
-    <p>Expected on your laptop. That one call asks Prefect Cloud, and only Ravi's laptop has the Cloud key. Everything else works offline. Ravi shows the Cloud part in the video.</p></details>
+    <p>That call asks Prefect Cloud, so it needs the three PREFECT values in <code>.env</code> (steps 9 to 11). Fill them, stop <code>api-serve</code> with <code>Ctrl + C</code> and start it again.</p></details>
+  <details><summary><code>doctor</code> still says PREFECT_... missing after step 11</summary>
+    <p><code>.env</code> must be in the project folder itself (next to <code>pyproject.toml</code>), be named exactly <code>.env</code> (not <code>.env.txt</code>), and be saved. Each line is <code>NAME=value</code> with no spaces or quotes.</p></details>
+  <details><summary><code>api-report</code> says the key was rejected (401 / 403)</summary>
+    <p>The key in <code>.env</code> is wrong or was deleted, or the ACCOUNT_ID / WORKSPACE_ID belong to a different workspace. Copy both ids again from the address bar, or create a new key.</p></details>
+  <details><summary>Runs stay "Scheduled" or turn "Late"</summary>
+    <p>Nothing is executing them: <code>churnops serve</code> must be running in a terminal and the laptop must stay awake. Start <code>serve</code> again; new runs go green.</p></details>
   <details><summary>Something else</summary>
     <p>Send Ravi a screenshot of the whole terminal (the error is usually in the last 5 lines).</p></details>
 </section>
@@ -184,7 +190,7 @@
 <!-- ================================================= 3. MY PART -->
 <section id="part">
   <h2>Your part of the video</h2>
-  <p>Ravi has told you your part number. Pick it:</p>
+  <p>Ravi has told you your part number. Pick it. Everyone should also be able to give the <b>whole demo</b> as a backup (last card).</p>
   <div class="parts" id="parts"></div>
   <div id="partBody"></div>
 </section>
@@ -285,10 +291,10 @@ const STEPS = [
   { t: "Health check", min: "30 s",
     win: `${cmd(".venv\\Scripts\\churnops.exe doctor")}
       <div class="out">python: 3.12.x\nprefect: 3.9.x\nconfig: ok (dataset=telco-customer-churn, every 120s, batch=growing)\ndataset file: missing (run: churnops fetch-data)\nPREFECT_API_KEY: missing</div>
-      <p><b>"missing" is fine here.</b> The dataset comes in the next step, and you do not need a Prefect key: only Ravi's laptop talks to Prefect Cloud.</p>`,
+      <p><b>"missing" is fine for now.</b> The dataset comes in step 6, and the three PREFECT lines get filled in steps 9 to 11 (your own Prefect Cloud).</p>`,
     mac: `${cmd(".venv/bin/churnops doctor")}
       <div class="out">python: 3.12.x\nprefect: 3.9.x\nconfig: ok (dataset=telco-customer-churn, every 120s, batch=growing)\ndataset file: missing (run: churnops fetch-data)\nPREFECT_API_KEY: missing</div>
-      <p><b>"missing" is fine here.</b> You do not need a Prefect key.</p>` },
+      <p><b>"missing" is fine for now.</b> Steps 9 to 11 fill the PREFECT lines.</p>` },
   { t: "Use the full dataset (one-line edit)", min: "30 s",
     win: `<p>By default each run sees a growing slice (1,000 rows, then 1,250, ...) to imitate live data. For your clip we want the <b>full 7,043 rows</b> so your numbers match the report.</p>
       <p>Open <code>configs/pipeline.yaml</code> in VS Code, find the <code>batch:</code> block and change <code>mode: growing</code> to <code>mode: full</code>. Save.</p>
@@ -323,12 +329,69 @@ saved: .../artifacts/runs/2026...</div>
     win: `${cmd(".venv\\Scripts\\python.exe -m pytest -q")}
       <div class="out">130 passed</div><p>Proof that every piece works. Needs no internet.</p>`,
     mac: `${cmd(".venv/bin/python -m pytest -q")}<div class="out">130 passed</div>` },
+  { t: "Cloud: make your free Prefect Cloud account", min: "3 min",
+    win: `<p>Everyone runs the full project on their own Prefect Cloud too, so any of us can give the whole demo if someone is missing.</p>
+      <p>Go to <a href="https://app.prefect.cloud" target="_blank">app.prefect.cloud</a> and sign up (Google sign-in is fine, the free tier is enough). It creates a workspace for you, usually called <b>default</b>.</p>
+      <p>Look at the browser address bar once you are in. It looks like this; keep the two ids for step 11:</p>
+      <div class="cmd"><span>https://app.prefect.cloud/account/<b style="color:#ffd479">ACCOUNT_ID</b>/workspace/<b style="color:#8fe3a8">WORKSPACE_ID</b>/dashboard</span></div>`,
+    mac: `<p>Sign up at <a href="https://app.prefect.cloud" target="_blank">app.prefect.cloud</a> (free; Google sign-in is fine). From the address bar keep the two ids for step 11:</p>
+      <div class="cmd"><span>https://app.prefect.cloud/account/<b style="color:#ffd479">ACCOUNT_ID</b>/workspace/<b style="color:#8fe3a8">WORKSPACE_ID</b>/dashboard</span></div>` },
+  { t: "Cloud: create an API key", min: "1 min",
+    win: `<p>In Prefect Cloud: open your profile menu → <b>API keys</b> → <b>Create API key</b>, name it <code>churnops</code>, and copy the key (it starts with <code>pnu_</code>). It is shown only once.</p>
+      <div class="danger">The key is a password. Never paste it in WhatsApp, a screenshot or the video. It only goes in the <code>.env</code> file (next step) and the login command.</div>`,
+    mac: `<p>Profile menu → <b>API keys</b> → <b>Create API key</b> → copy it (starts with <code>pnu_</code>). Treat it like a password: never in chat, screenshots or the video.</p>` },
+  { t: "Cloud: put your key in .env and log in", min: "2 min",
+    win: `<p>Make your own <code>.env</code> file from the template and open it:</p>
+      ${cmd("Copy-Item .env.example .env\ncode .env")}
+      <p>Fill in the three values (no quotes, no spaces) and save:</p>
+      <div class="cmd"><span>PREFECT_API_KEY=pnu_...your key...
+PREFECT_ACCOUNT_ID=...ACCOUNT_ID from step 9...
+PREFECT_WORKSPACE_ID=...WORKSPACE_ID from step 9...</span></div>
+      <p>Then log the Prefect tool in with the same key (paste your key in place of <code>pnu_xxx</code>). If it asks which workspace, pick the one you saw (usually <code>default</code>).</p>
+      ${cmd(".venv\\Scripts\\prefect.exe cloud login -k pnu_xxx\n.venv\\Scripts\\churnops.exe doctor")}
+      <div class="out">Authenticated with Prefect Cloud! (wording can differ)
+...
+PREFECT_API_KEY: set
+PREFECT_ACCOUNT_ID: set
+PREFECT_WORKSPACE_ID: set</div>
+      <div class="tip"><code>.env</code> is never uploaded to GitHub (it is in <code>.gitignore</code>). Close it in VS Code before you record anything.</div>`,
+    mac: `${cmd("cp .env.example .env\ncode .env")}
+      <div class="cmd"><span>PREFECT_API_KEY=pnu_...your key...
+PREFECT_ACCOUNT_ID=...ACCOUNT_ID from step 9...
+PREFECT_WORKSPACE_ID=...WORKSPACE_ID from step 9...</span></div>
+      ${cmd(".venv/bin/prefect cloud login -k pnu_xxx\n.venv/bin/churnops doctor")}
+      <div class="out">Authenticated with Prefect Cloud! ...
+PREFECT_API_KEY: set
+PREFECT_ACCOUNT_ID: set
+PREFECT_WORKSPACE_ID: set</div>` },
+  { t: "Cloud: one run that shows on your dashboard", min: "1 min",
+    win: `${cmd(".venv\\Scripts\\churnops.exe run-once")}
+      <div class="out">run 2026... completed: 7043 rows in, ... files
+saved: ...\\artifacts\\runs\\2026...</div>
+      <p>Same as step 6 but <b>without</b> <code>--local</code>, so it is a real Prefect flow run. In Prefect Cloud open <b>Runs</b>: one green <b>Completed</b> run of <code>churn-pipeline</code>. Click it: 7 tasks, the <b>Logs</b> tab, the <b>Artifacts</b> tab.</p>`,
+    mac: `${cmd(".venv/bin/churnops run-once")}
+      <p>In Prefect Cloud → <b>Runs</b>: one green Completed run. Click it to see the 7 tasks, Logs and Artifacts.</p>` },
+  { t: "Cloud: the schedule every 2 minutes", min: "start it 15 min before a demo",
+    win: `${cmd(".venv\\Scripts\\churnops.exe serve")}
+      <div class="out">serving 'churn-pipeline-every-2-min' every 120s; Ctrl+C to stop</div>
+      <p>Leave this terminal open and the laptop awake: Prefect Cloud decides <i>when</i>, your laptop does the work. In Prefect Cloud → <b>Deployments</b> you see <code>churn-pipeline-every-2-min</code>, "Every 2 minutes"; <b>Runs</b> gets a new green run every 2 minutes. Stop with <code>Ctrl + C</code>.</p>
+      <div class="tip">To show the data "growing" run by run, set <code>mode: growing</code> back in <code>configs/pipeline.yaml</code> before you start <code>serve</code> (each run then reads 250 more rows). With <code>mode: full</code> every run reads all 7,043 rows. Both are fine for the demo.</div>`,
+    mac: `${cmd(".venv/bin/churnops serve")}
+      <p>Leave it running. Prefect Cloud → <b>Deployments</b> shows "Every 2 minutes"; <b>Runs</b> fills with green runs. <code>Ctrl + C</code> stops it.</p>` },
+  { t: "Cloud: read it back through the REST API", min: "1 min",
+    win: `<p>In a <b>second</b> terminal (keep <code>serve</code> running):</p>
+      ${cmd(".venv\\Scripts\\churnops.exe api-report --html artifacts\\api-details.html\nstart artifacts\\api-details.html")}
+      <div class="out">flow, deployment (every 120 s), recent runs, success rate, latest logs, artifacts
+and a table of every API call: method, path, status, time</div>
+      <p>Postman: import the two files in <code>postman/</code>, then in the environment set <code>base_url</code> to <code>https://api.prefect.cloud/api/accounts/ACCOUNT_ID/workspaces/WORKSPACE_ID</code> (your ids) and paste your key into <code>api_key</code> (it is a secret field: never click the eye icon on camera). Run the collection: folder 1 now works against your own Prefect Cloud too.</p>`,
+    mac: `${cmd(".venv/bin/churnops api-report --html artifacts/api-details.html\nopen artifacts/api-details.html")}
+      <p>Postman: import <code>postman/</code>, set <code>base_url</code> to <code>https://api.prefect.cloud/api/accounts/ACCOUNT_ID/workspaces/WORKSPACE_ID</code> and your key in <code>api_key</code> (secret; never show it).</p>` },
 ];
 
 /* Parts. Times are positions in the final stitched video. */
 const PARTS = [
   { id: 1, name: "Part 1 · Intro + data and cleaning", short: "Problem, architecture, config, quality, cleaning", len: 200,
-    needs: "Steps 1 to 6 of Set up. VS Code open on the project. A browser tab with this team guide's <b>JOURNEY</b> page (architecture tab).",
+    needs: "Set up steps 1 to 6 (and 9 to 14 for the backup demo). VS Code open on the project. A browser tab with this team guide's <b>JOURNEY</b> page (architecture tab).",
     shots: [
       { t: "0:00", d: "40 s", screen: `The GitHub repo page (${REPO}) showing the README.`,
         say: "Hi, we are Group 80. Our project is ChurnOps. A telecom company is losing customers and wants to know who is about to leave, and why, so the retention team can contact them first. We use the public Telco churn dataset: 7,043 customers, 21 columns, and the answer column Churn, yes or no. So it is a binary classification problem." },
@@ -340,7 +403,7 @@ const PARTS = [
         say: "Before cleaning, quality gates check the data: are all 21 columns there, enough rows, how many values are missing, is Churn only yes or no, and no repeated customer ids. All six checks pass. Then cleaning: zero duplicate rows; TotalCharges had 11 blank values, which we fill with the median, 1,397.48; zero outliers to cap; text columns are one-hot encoded and numbers scaled from zero to one. 7,043 rows in, 7,043 rows out. This dataset was already clean, but the checks are what keep the pipeline safe when new data arrives." },
     ] },
   { id: 2, name: "Part 2 · EDA and the model", short: "Charts, what drives churn, model results", len: 120,
-    needs: "Steps 1 to 6 of Set up. The run folder from step 6 open in VS Code (the PNG charts open as images).",
+    needs: "Set up steps 1 to 6 (and 9 to 14 for the backup demo). The run folder from step 6 open in VS Code (the PNG charts open as images).",
     shots: [
       { t: "3:20", d: "25 s", screen: "Run folder: open <code>uni_categorical_counts.png</code> and <code>uni_numeric_tenure.png</code>.",
         say: "Next, exploratory analysis. First, each column on its own: how many customers in each category, and how numbers like tenure are spread. Overall 26.5 percent of customers churned, so the classes are imbalanced: about three in four stay." },
@@ -351,8 +414,8 @@ const PARTS = [
       { t: "4:50", d: "35 s", screen: "<code>model.json</code>: point at metrics and the confusion matrix.",
         say: "The model is a logistic regression, trained on 5,634 customers and tested on 1,409 it never saw. Because most customers stay, accuracy alone would mislead, so we focus on recall: it catches 78 percent of the customers who really leave. ROC-AUC is 0.84. The model is saved with every run, and our API uses it for predictions." },
     ] },
-  { id: 3, name: "Part 3 · Prefect Cloud + API report (Ravi)", short: "Schedule, runs, logs, artifacts, REST report", len: 170,
-    needs: "Ravi's laptop: <code>churnops serve</code> running 15+ minutes before, Prefect Cloud open, <code>.env</code> hidden.",
+  { id: 3, name: "Part 3 · Prefect Cloud + API report", short: "Schedule, runs, logs, artifacts, REST report", len: 170,
+    needs: "All Set up steps including 9 to 14 (your own Prefect Cloud). <code>churnops serve</code> running 15+ minutes before, Prefect Cloud open, Postman environment filled with your own <code>base_url</code> and <code>api_key</code>, <code>.env</code> closed.",
     shots: [
       { t: "5:25", d: "90 s", screen: "Terminal running <code>churnops serve</code>. Prefect Cloud: deployment page (every 2 minutes, tag group-80), Runs list, one run with its 7 tasks, its logs, the Artifacts page.",
         say: "Each step is a Prefect task inside one flow. Prefect Cloud triggers it every 120 seconds. Here are the runs, all completed, about seven seconds each. Inside one run: seven tasks, ingest retried up to two times if it fails. The logs show the numbers from every step: all activity is logged to Prefect Cloud, and this Logs tab is our cloud dashboard for logs. A failed check would show here as a warning with its reason. Each run also publishes four artifacts. In this mode each run sees 250 more rows, like new data arriving." },
@@ -362,7 +425,7 @@ const PARTS = [
         say: "(Said at the end, after Part 4.) Every push runs 130 tests on GitHub Actions. They need no cloud access. Thank you." },
     ] },
   { id: 4, name: "Part 4 · Our own REST API", short: "Swagger GET/POST, Postman positive + negative", len: 110,
-    needs: "Steps 1 to 7 of Set up (the API running). Postman: <b>Import</b> the two files in the <code>postman/</code> folder (the collection and <code>churnops.postman_environment.example.json</code>), pick that environment top-right, leave <code>api_key</code> empty (you only use folder 2, which runs on your laptop).",
+    needs: "Set up steps 1 to 7 (the API running), and 9 to 14 for the backup demo. Postman: <b>Import</b> the two files in the <code>postman/</code> folder (the collection and <code>churnops.postman_environment.example.json</code>), pick that environment top-right, fill <code>base_url</code> and <code>api_key</code> with your own values from step 14 so folder 1 works too (keep the key hidden).",
     shots: [
       { t: "7:55", d: "35 s", screen: "Swagger at <code>http://127.0.0.1:8000/docs</code>: list of endpoints, then <b>GET /runs/latest</b>, Try it out, Execute.",
         say: "Besides Prefect's API, we built our own REST API with FastAPI. Swagger lists every endpoint: health, the run history, the latest run, pipeline status, and predict. GET runs latest returns the newest run's id, times and the files it produced." },
@@ -373,8 +436,13 @@ const PARTS = [
     ] },
 ];
 
+PARTS.push({ id: 5, name: "Backup · The whole demo", short: "If someone cannot record: Parts 1 to 4 in order, about 10 min", len: 605,
+  needs: "All 14 Set up steps done on your laptop, your own Prefect Cloud with <code>serve</code> running 15+ minutes, the API running in a second terminal, Postman filled with your own values, <code>.env</code> closed.",
+  shots: [1, 2, 3, 4].flatMap(n => PARTS.find(p => p.id === n).shots).sort((a, b) => {
+    const sec = t => { const [m, s2] = t.split(":").map(Number); return m * 60 + s2; }; return sec(a.t) - sec(b.t); }) });
+
 const PRE = [
-  "Ran Set up steps 1 to 6 (Part 4: also step 7) and saw the expected output.",
+  "Ran the Set up steps your part needs and saw the expected output (Part 3 and the backup demo: all 14).",
   "Closed every app that might pop a notification (WhatsApp, Teams, mail). Do-not-disturb on.",
   "Terminal and VS Code font big enough to read in a video (Ctrl + = to zoom).",
   "Screen at 1920 x 1080 if you can. Record the whole screen, not one window.",

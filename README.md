@@ -24,6 +24,12 @@ python -m venv .venv
 .venv\Scripts\churnops.exe doctor
 ```
 
+Then connect your own free Prefect Cloud workspace (every member can, so anyone can run the full demo):
+sign up at https://app.prefect.cloud, create an API key, copy `.env.example` to `.env` and fill in the
+key and the two ids from the address bar, run `.venv\Scripts\prefect.exe cloud login -k <key>`, and
+check `churnops doctor` shows all three as `set`. Details: `docs/RUNBOOK.md`; step by step with expected
+output: `docs/TEAM-START.html`.
+
 `--only-binary=:all:` matters on a Windows-on-ARM laptop: without it pip tries to compile
 `cryptography` from source and fails. On Linux/macOS use `.venv/bin/...` and plain `pip install -e ".[dev]"`.
 
