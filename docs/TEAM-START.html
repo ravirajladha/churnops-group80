@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChurnOps · Group 80 · Start here (team)</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --ink: #1d2433; --muted: #5b6478; --line: #e2e6ef;
+    --blue: #2f6fed; --blue-soft: #e8f0ff; --green: #1f9d55; --green-soft: #e6f6ec;
+    --amber: #b7791f; --amber-soft: #fff6e5; --red: #c53030; --red-soft: #fdecec;
+    --code: #10151f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: linear-gradient(120deg, #1d2433, #2f4a8a); color: #fff; padding: 28px 20px 22px; }
+  header .wrap { max-width: 980px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 1.7rem; }
+  header p { margin: 0; opacity: .85; }
+  .deadline { display: inline-block; margin-top: 12px; background: #ffdf8a; color: #4a3200; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+  nav { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
+  nav .wrap { max-width: 980px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; padding: 0 12px; }
+  nav button { border: 0; background: none; padding: 13px 14px; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+  nav button.on { color: var(--blue); border-color: var(--blue); font-weight: 600; }
+  main { max-width: 980px; margin: 0 auto; padding: 22px 16px 60px; }
+  section { display: none; } section.on { display: block; }
+  h2 { margin: 6px 0 14px; font-size: 1.35rem; }
+  h3 { margin: 18px 0 8px; font-size: 1.08rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 12px 0; }
+  .muted { color: var(--muted); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  .pill.blue { background: var(--blue-soft); color: var(--blue); }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .tip { background: var(--blue-soft); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+  .warn { background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+  .danger { background: var(--red-soft); border-left: 4px solid var(--red); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+  code { background: #eef1f7; padding: 1px 6px; border-radius: 5px; font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; }
+  .cmd { position: relative; background: var(--code); color: #d8e1f0; border-radius: 9px; padding: 12px 70px 12px 14px; font-family: Consolas, "Cascadia Code", monospace; font-size: .9rem; white-space: pre-wrap; word-break: break-all; margin: 8px 0; }
+  .cmd button { position: absolute; top: 8px; right: 8px; border: 0; background: #2c3a55; color: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: .8rem; }
+  .cmd button.ok { background: var(--green); }
+  .out { background: #f1f8f3; border: 1px dashed #9fd4b2; border-radius: 9px; padding: 10px 14px; font-family: Consolas, monospace; font-size: .85rem; white-space: pre-wrap; color: #24553a; }
+  .out::before { content: "You should see something like:"; display: block; font-family: "Segoe UI", sans-serif; font-weight: 600; color: var(--green); margin-bottom: 4px; }
+
+  /* OS switch */
+  .switch { display: inline-flex; background: #e9edf5; border-radius: 999px; padding: 3px; }
+  .switch button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; font: inherit; color: var(--muted); }
+  .switch button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  /* steps */
+  .progress { height: 10px; background: #e3e8f2; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+  .progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .3s; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; overflow: hidden; }
+  .step.done { border-color: #9fd4b2; }
+  .step-head { display: flex; align-items: center; gap: 12px; padding: 13px 16px; cursor: pointer; }
+  .step-num { flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-weight: 700; }
+  .step.done .step-num { background: var(--green); color: #fff; }
+  .step-title { flex: 1; font-weight: 600; }
+  .step-time { color: var(--muted); font-size: .85rem; }
+  .step-body { display: none; padding: 0 16px 16px 60px; }
+  .step.open .step-body { display: block; }
+  .donebtn { margin-top: 10px; border: 0; background: var(--green); color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .step.done .donebtn { background: #e3e8f2; color: var(--muted); }
+
+  /* part picker */
+  .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .part { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px; cursor: pointer; text-align: left; font: inherit; }
+  .part:hover { border-color: #b8c8ee; }
+  .part.on { border-color: var(--blue); background: var(--blue-soft); }
+  .part b { display: block; font-size: 1.02rem; }
+  .part span { color: var(--muted); font-size: .88rem; }
+
+  /* shots */
+  .shot { display: grid; grid-template-columns: 110px 1fr; gap: 14px; border-top: 1px solid var(--line); padding: 14px 0; }
+  .shot:first-child { border-top: 0; }
+  .shot .t { font-weight: 700; color: var(--blue); }
+  .shot .t small { display: block; color: var(--muted); font-weight: 400; }
+  .screen { background: #f3f5fa; border-radius: 8px; padding: 8px 12px; margin: 4px 0 8px; font-size: .93rem; }
+  .screen::before { content: "ON SCREEN  "; font-weight: 700; font-size: .75rem; color: var(--muted); letter-spacing: .05em; }
+  .say { background: #fffdf3; border-left: 4px solid #e8c547; border-radius: 6px; padding: 8px 12px; font-size: .98rem; }
+  .say::before { content: "SAY (your own words are fine)"; display: block; font-weight: 700; font-size: .72rem; color: #8a6d00; letter-spacing: .05em; margin-bottom: 2px; }
+
+  /* timer */
+  .timer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .timer .clock { font: 700 2rem Consolas, monospace; min-width: 120px; }
+  .timer button { border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; background: var(--blue); color: #fff; }
+  .timer button.sec { background: #e3e8f2; color: var(--ink); }
+  .bar { flex: 1; min-width: 180px; height: 12px; background: #e3e8f2; border-radius: 999px; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: var(--green); }
+  .bar.over div { background: var(--red); }
+
+  /* map */
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .box { flex: 1 1 150px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; cursor: pointer; text-align: left; font: inherit; }
+  .box:hover, .box.on { border-color: var(--blue); background: var(--blue-soft); }
+  .box b { display: block; } .box span { font-size: .85rem; color: var(--muted); }
+  .arrow { align-self: center; color: var(--muted); font-size: 1.3rem; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  input[type=text] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; max-width: 360px; }
+  label { display: block; margin: 8px 0 2px; font-weight: 600; font-size: .92rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .check li { list-style: none; margin: 4px 0; }
+  .check { padding-left: 4px; }
+  .check input { margin-right: 8px; transform: scale(1.15); }
+  @media (max-width: 640px) { .shot { grid-template-columns: 1fr; } .step-body { padding-left: 16px; } }
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>ChurnOps · Group 80 · Start here</h1>
+  <p>For the team: get the project running on your laptop, then record your part of the demo video.</p>
+  <span class="deadline">Submission due 8 Dec 2026 · send your clip to Ravi as early as you can</span>
+</div></header>
+
+<nav><div class="wrap" id="tabs"></div></nav>
+
+<main>
+
+<!-- ================================================= 1. WHAT -->
+<section id="what">
+  <h2>What this project is, in 2 minutes</h2>
+  <div class="card">
+    <p><b>The problem.</b> A telecom company is losing customers. It wants to know <b>who is about to leave</b> (that is called <i>churn</i>) and <b>why</b>, so the retention team can call them first with an offer.</p>
+    <p><b>The data.</b> 7,043 customers, 21 columns (tenure, contract type, monthly bill, internet type, ...), and one answer column <code>Churn</code> = Yes / No.</p>
+    <p><b>What we built.</b> A pipeline that cleans the data, explores it, trains a model, and does all of that <b>automatically every 2 minutes</b> on Prefect Cloud. Plus our own small web API that answers "will this customer leave?"</p>
+  </div>
+
+  <h3>Click each box to see what it does</h3>
+  <div class="flow" id="flow"></div>
+  <div class="card" id="flowDetail"><p class="muted">Click a box above.</p></div>
+
+  <h3>Words you will hear</h3>
+  <table>
+    <tr><th style="width:170px">Word</th><th>Plain meaning</th></tr>
+    <tr><td>Pipeline</td><td>A fixed list of steps the data goes through, one after another, like an assembly line.</td></tr>
+    <tr><td>Prefect / Prefect Cloud</td><td>A tool that runs the pipeline on a timer and shows each run (green = worked, red = failed) on a website dashboard.</td></tr>
+    <tr><td>Flow / task</td><td>In Prefect, the whole pipeline is a <i>flow</i>; each step inside it is a <i>task</i>.</td></tr>
+    <tr><td>Artifact</td><td>A file a run produces and keeps: a chart, a JSON summary, the trained model.</td></tr>
+    <tr><td>REST API</td><td>A way for programs to talk over the web: send a request to a URL, get JSON back. <code>GET</code> reads, <code>POST</code> sends data.</td></tr>
+    <tr><td>Swagger</td><td>A web page FastAPI makes for free at <code>/docs</code>, where you can try each API call with a button.</td></tr>
+    <tr><td>Postman</td><td>An app for sending API requests by hand and checking the answer.</td></tr>
+    <tr><td>Recall</td><td>Out of the customers who really left, how many did the model catch. We care about this most: missing a leaver is costly.</td></tr>
+    <tr><td>Cramer's V</td><td>A 0 to 1 score for "how strongly is this column linked to churn". 0 = no link, 1 = perfect link.</td></tr>
+  </table>
+  <p class="muted">Next: the <b>Set up</b> tab.</p>
+</section>
+
+<!-- ================================================= 2. SETUP -->
+<section id="setup">
+  <h2>Set it up on your laptop (about 15 minutes)</h2>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <span>Your laptop: <span class="switch" id="osSwitch">
+        <button data-os="win">Windows</button><button data-os="mac">Mac / Linux</button>
+      </span></span>
+      <span class="muted" id="progText">0 of 0 done</span>
+    </div>
+    <div class="progress"><div id="progBar"></div></div>
+    <p class="muted" style="margin:4px 0 0">Click a step to open it. Tick it when you see the expected output. Your ticks are saved in this browser.</p>
+  </div>
+  <div id="steps"></div>
+
+  <h3>Stuck?</h3>
+  <details><summary><code>python</code> is not recognized / opens the Microsoft Store</summary>
+    <p>Python is not installed or not on PATH. Install Python 3.12 from <a href="https://www.python.org/downloads/" target="_blank">python.org</a> and tick <b>"Add python.exe to PATH"</b> on the first screen of the installer. Close and reopen the terminal.</p></details>
+  <details><summary>The install fails while building <code>cryptography</code> (or any "building wheel" error)</summary>
+    <p>Use the pre-built version instead of compiling: run the install command again with <code>--only-binary=:all:</code> right after <code>install</code>. Windows laptops with ARM chips (Snapdragon) always need this.</p></details>
+  <details><summary>PowerShell says "running scripts is disabled on this system"</summary>
+    <p>You don't need to "activate" the venv. Every command on this page calls the venv's program by its path (<code>.venv\Scripts\...</code>), so this message does not matter if you copy the commands as shown.</p></details>
+  <details><summary><code>git</code> is not recognized</summary>
+    <p>Skip git: on the GitHub page click the green <b>Code</b> button, then <b>Download ZIP</b>, unzip it, and open a terminal inside the unzipped <code>churnops-group80</code> folder.</p></details>
+  <details><summary><code>fetch-data</code> fails</summary>
+    <p>It downloads a CSV from GitHub, so it needs internet. Office networks sometimes block it; try a phone hotspot.</p></details>
+  <details><summary><code>/pipeline/status</code> shows 503 in Swagger or Postman</summary>
+    <p>Expected on your laptop. That one call asks Prefect Cloud, and only Ravi's laptop has the Cloud key. Everything else works offline. Ravi shows the Cloud part in the video.</p></details>
+  <details><summary>Something else</summary>
+    <p>Send Ravi a screenshot of the whole terminal (the error is usually in the last 5 lines).</p></details>
+</section>
+
+<!-- ================================================= 3. MY PART -->
+<section id="part">
+  <h2>Your part of the video</h2>
+  <p>Ravi has told you your part number. Pick it:</p>
+  <div class="parts" id="parts"></div>
+  <div id="partBody"></div>
+</section>
+
+<!-- ================================================= 4. RECORD -->
+<section id="record">
+  <h2>Record and send your clip</h2>
+
+  <h3>Before you press record</h3>
+  <ul class="check" id="preCheck"></ul>
+
+  <h3>Practice timer</h3>
+  <div class="card">
+    <div class="timer">
+      <span class="clock" id="clock">0:00</span>
+      <button id="tStart">Start</button>
+      <button class="sec" id="tReset">Reset</button>
+      <div class="bar" id="tBar"><div></div></div>
+      <span class="muted" id="tTarget"></span>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Read your part out loud once with the timer. Going a little over is fine; Ravi trims when stitching.</p>
+  </div>
+
+  <h3>How to record the screen</h3>
+  <table>
+    <tr><th style="width:170px">Laptop</th><th>Easiest way</th></tr>
+    <tr><td>Windows 11</td><td>Open the <b>Snipping Tool</b>, switch to the video camera icon, choose <b>New</b>, select the whole screen, turn the mic on, Start. It saves an <code>.mp4</code>. (Or <code>Win + Alt + R</code> with Xbox Game Bar, which records one window.)</td></tr>
+    <tr><td>Mac</td><td>Press <code>Cmd + Shift + 5</code>, choose <b>Record Entire Screen</b>, open <b>Options</b> and pick your microphone, then Record.</td></tr>
+    <tr><td>Any</td><td><a href="https://obsproject.com/" target="_blank">OBS Studio</a> (free) if you already know it.</td></tr>
+  </table>
+
+  <h3>Send it to Ravi</h3>
+  <div class="card">
+    <p>Upload the <code>.mp4</code> to your Google Drive, share it with Ravi (or "Anyone with the link"), and send him the message below. Fill in your details here; nothing on this page is sent anywhere, it only builds the text for you to copy.</p>
+    <label for="fPart">Part</label><input type="text" id="fPart" readonly>
+    <label for="fName">Your name</label><input type="text" id="fName" placeholder="Your full name">
+    <label for="fBits">BITS ID</label><input type="text" id="fBits" placeholder="e.g. 2024AA05xxx">
+    <label for="fGh">GitHub username (Ravi adds you to the repo)</label><input type="text" id="fGh" placeholder="github.com/<this part>">
+    <label for="fLink">Video link</label><input type="text" id="fLink" placeholder="Google Drive link">
+    <div class="cmd" id="msgOut" style="margin-top:14px"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------------------------------------------------------------- data */
+const REPO = "https://github.com/ravirajladha/churnops-group80";
+
+const TABS = [
+  ["what", "1 · What is it"], ["setup", "2 · Set up"], ["part", "3 · My part"], ["record", "4 · Record & send"],
+];
+
+const FLOW = [
+  { b: "Config", s: "configs/pipeline.yaml",
+    d: "One settings file that says which columns exist, which is the answer column, how often to run (120 s) and which model to train. Change it here and every step follows. Nothing else in the code names a column." },
+  { b: "Data in", s: "ingest + quality",
+    d: "Downloads the CSV once and checks its fingerprint (sha256) so we know it is the right file. Then quality gates: are all 21 columns there, enough rows, how many blanks, are the Churn values only Yes/No, is there no duplicate customer id. If a gate fails, the run stops with a clear reason." },
+  { b: "Clean", s: "preprocess",
+    d: "Removes duplicate rows (there are 0), fills the 11 blank TotalCharges with the median (1,397.48), caps extreme outliers (there are 0), turns text columns into numbers (one-hot encoding) and scales numbers to 0..1. Rows in = rows out = 7,043, written to preprocess.json." },
+  { b: "Explore", s: "eda + charts",
+    d: "Finds which columns are linked to churn. Biggest: Contract (Cramer's V 0.41). Month-to-month customers churn 42.7%, two-year only 2.8%. New customers (first year) churn 47%. Saves 11 charts as PNG." },
+  { b: "Model", s: "train",
+    d: "Logistic regression: learns from 5,634 customers, tested on 1,409 it has never seen. Catches 78% of real leavers (recall 0.78), ROC-AUC 0.84. Saved as model.joblib so the API can use it." },
+  { b: "Prefect Cloud", s: "flow + serve",
+    d: "Every step above is a Prefect task inside one flow. Prefect Cloud starts it every 2 minutes and keeps logs, run history and artifacts on its dashboard. Each run sees 250 more rows, so the numbers move like live data arriving." },
+  { b: "APIs", s: "api-report + service",
+    d: "Two directions. (1) We call Prefect Cloud's REST API to read our own flow, schedule, runs, logs and artifacts back (assignment part 3). (2) Our own FastAPI service: GET /runs, GET /runs/latest, POST /predict gives a churn probability for a customer. Swagger at /docs, tested in Postman." },
+];
+
+const STEPS = [
+  { t: "Install Python 3.12 and Git", min: "5 min",
+    win: `<p>Check what you have first. Open <b>PowerShell</b> (Start menu, type PowerShell) and run:</p>
+      ${cmd("python --version\ngit --version")}
+      <div class="out">Python 3.12.x\ngit version 2.x</div>
+      <p>Python must be <b>3.12 or newer</b>. If not, install from <a href="https://www.python.org/downloads/" target="_blank">python.org</a> and tick <b>"Add python.exe to PATH"</b>. Git: <a href="https://git-scm.com/download/win" target="_blank">git-scm.com</a> (or skip git and use Download ZIP, see "Stuck?").</p>`,
+    mac: `<p>Open <b>Terminal</b> and run:</p>
+      ${cmd("python3 --version\ngit --version")}
+      <div class="out">Python 3.12.x\ngit version 2.x</div>
+      <p>Need Python 3.12 or newer: <a href="https://www.python.org/downloads/" target="_blank">python.org</a> or <code>brew install python@3.12</code>.</p>` },
+  { t: "Download the project", min: "1 min",
+    win: `<p>Pick a folder you can find again (here: your Desktop), then:</p>
+      ${cmd(`cd $HOME\\Desktop\ngit clone ${REPO}.git\ncd churnops-group80`)}
+      <p>Open this folder in VS Code too (<code>code .</code> or File, Open Folder). You will show files from it in the video.</p>`,
+    mac: `${cmd(`cd ~/Desktop\ngit clone ${REPO}.git\ncd churnops-group80`)}
+      <p>Open this folder in VS Code too (<code>code .</code> or File, Open Folder).</p>` },
+  { t: "Make a private Python box and install", min: "3 to 5 min",
+    win: `<p>A <b>venv</b> is a private folder of Python packages just for this project, so nothing clashes with other projects.</p>
+      ${cmd(`python -m venv .venv\n.venv\\Scripts\\python.exe -m pip install -e ".[dev]"`)}
+      <p>It downloads pandas, scikit-learn, Prefect, FastAPI and friends. Lots of text scrolls by; the last line should start with <code>Successfully installed</code>.</p>
+      <div class="warn">If it fails while "building" something: run the second line again with <code>--only-binary=:all:</code> after <code>install</code>.</div>`,
+    mac: `<p>A <b>venv</b> is a private folder of Python packages just for this project.</p>
+      ${cmd(`python3 -m venv .venv\n.venv/bin/python -m pip install -e ".[dev]"`)}
+      <p>The last line should start with <code>Successfully installed</code>.</p>` },
+  { t: "Health check", min: "30 s",
+    win: `${cmd(".venv\\Scripts\\churnops.exe doctor")}
+      <div class="out">python: 3.12.x\nprefect: 3.9.x\nconfig: ok (dataset=telco-customer-churn, every 120s, batch=growing)\ndataset file: missing (run: churnops fetch-data)\nPREFECT_API_KEY: missing</div>
+      <p><b>"missing" is fine here.</b> The dataset comes in the next step, and you do not need a Prefect key: only Ravi's laptop talks to Prefect Cloud.</p>`,
+    mac: `${cmd(".venv/bin/churnops doctor")}
+      <div class="out">python: 3.12.x\nprefect: 3.9.x\nconfig: ok (dataset=telco-customer-churn, every 120s, batch=growing)\ndataset file: missing (run: churnops fetch-data)\nPREFECT_API_KEY: missing</div>
+      <p><b>"missing" is fine here.</b> You do not need a Prefect key.</p>` },
+  { t: "Use the full dataset (one-line edit)", min: "30 s",
+    win: `<p>By default each run sees a growing slice (1,000 rows, then 1,250, ...) to imitate live data. For your clip we want the <b>full 7,043 rows</b> so your numbers match the report.</p>
+      <p>Open <code>configs/pipeline.yaml</code> in VS Code, find the <code>batch:</code> block and change <code>mode: growing</code> to <code>mode: full</code>. Save.</p>
+      <div class="tip">This is a nice thing to show in Part 1: one config line changes how the whole pipeline behaves.</div>`,
+    mac: `<p>Open <code>configs/pipeline.yaml</code>, find <code>batch:</code> and change <code>mode: growing</code> to <code>mode: full</code>. Save. (So your numbers match the report: 7,043 rows.)</p>` },
+  { t: "Get the data and run the pipeline once", min: "1 min",
+    win: `${cmd(".venv\\Scripts\\churnops.exe fetch-data\n.venv\\Scripts\\churnops.exe run-once --local")}
+      <div class="out">rows: 7043  columns: 21
+ingest: 7043 of 7043 rows, 21 columns (batch full, ...)
+quality: passed (6 checks)
+preprocess: 7043 -> 7043 rows (0 duplicate rows, 0 repeated ids removed); imputed {'TotalCharges': 11}; 0 outliers capped
+eda: churn rate 26.5%; ...
+model: logistic_regression on 5634 rows, tested on 1409: accuracy 0.738, recall 0.783, precision 0.504, ROC-AUC 0.841
+saved: ...\\artifacts\\runs\\2026...</div>
+      <p><code>--local</code> means "run the steps without Prefect Cloud". Everything the run made is in the folder on the <code>saved:</code> line: open it in VS Code. JSON summaries, 11 chart PNGs, the model.</p>`,
+    mac: `${cmd(".venv/bin/churnops fetch-data\n.venv/bin/churnops run-once --local")}
+      <div class="out">rows: 7043  columns: 21
+quality: passed (6 checks)
+preprocess: 7043 -> 7043 rows (...) imputed {'TotalCharges': 11}; 0 outliers capped
+model: logistic_regression on 5634 rows, tested on 1409: accuracy 0.738, recall 0.783, ...
+saved: .../artifacts/runs/2026...</div>
+      <p>Open the folder on the <code>saved:</code> line in VS Code.</p>` },
+  { t: "Start our API and open Swagger", min: "1 min",
+    win: `${cmd(".venv\\Scripts\\churnops.exe api-serve")}
+      <p>Leave this terminal open (it is the server). In the browser open <a href="http://127.0.0.1:8000/docs" target="_blank">http://127.0.0.1:8000/docs</a>. Try <b>GET /health</b>: "Try it out", "Execute".</p>
+      <div class="out">{"status":"ok","dataset":"telco-customer-churn","finished_runs":1,"model_available":true}</div>
+      <p>Stop the server later with <code>Ctrl + C</code>.</p>`,
+    mac: `${cmd(".venv/bin/churnops api-serve")}
+      <p>Leave it running. Open <a href="http://127.0.0.1:8000/docs" target="_blank">http://127.0.0.1:8000/docs</a>, try <b>GET /health</b>.</p>
+      <div class="out">{"status":"ok","dataset":"telco-customer-churn","finished_runs":1,"model_available":true}</div>` },
+  { t: "(Optional) Run the tests", min: "1 min",
+    win: `${cmd(".venv\\Scripts\\python.exe -m pytest -q")}
+      <div class="out">130 passed</div><p>Proof that every piece works. Needs no internet.</p>`,
+    mac: `${cmd(".venv/bin/python -m pytest -q")}<div class="out">130 passed</div>` },
+];
+
+/* Parts. Times are positions in the final stitched video. */
+const PARTS = [
+  { id: 1, name: "Part 1 · Intro + data and cleaning", short: "Problem, architecture, config, quality, cleaning", len: 200,
+    needs: "Steps 1 to 6 of Set up. VS Code open on the project. A browser tab with this team guide's <b>JOURNEY</b> page (architecture tab).",
+    shots: [
+      { t: "0:00", d: "40 s", screen: `The GitHub repo page (${REPO}) showing the README.`,
+        say: "Hi, we are Group 80. Our project is ChurnOps. A telecom company is losing customers and wants to know who is about to leave, and why, so the retention team can contact them first. We use the public Telco churn dataset: 7,043 customers, 21 columns, and the answer column Churn, yes or no. So it is a binary classification problem." },
+      { t: "0:40", d: "40 s", screen: `The project guide, Architecture tab: <a href="JOURNEY.html" target="_blank">JOURNEY.html</a>. Click the boxes as you talk.`,
+        say: "The design has five layers. The data steps are plain Python functions: ingest, quality checks, cleaning, EDA and training. Every run saves its outputs as artifacts. Prefect Cloud orchestrates the run every two minutes and keeps logs and history. On top there is an API layer, and the presentation layer is the dashboard, Swagger and Postman." },
+      { t: "1:20", d: "50 s", screen: "VS Code: <code>configs/pipeline.yaml</code>, scroll through it; point at <code>batch: mode</code>. Then the terminal: run <code>churnops fetch-data</code>.",
+        say: "One config file drives everything: the column names, the target, the schedule of 120 seconds and the model settings. No other file names a column. Fetch-data downloads the dataset once and checks its sha256 fingerprint, so we know we have the exact file: 7,043 rows and 21 columns." },
+      { t: "2:10", d: "70 s", screen: "Terminal: <code>churnops run-once --local</code>. Then open the run folder in VS Code: <code>quality.json</code> (scroll the checks), then <code>preprocess.json</code> (point at rows_in, rows_out, duplicates, imputed).",
+        say: "Before cleaning, quality gates check the data: are all 21 columns there, enough rows, how many values are missing, is Churn only yes or no, and no repeated customer ids. All six checks pass. Then cleaning: zero duplicate rows; TotalCharges had 11 blank values, which we fill with the median, 1,397.48; zero outliers to cap; text columns are one-hot encoded and numbers scaled from zero to one. 7,043 rows in, 7,043 rows out. This dataset was already clean, but the checks are what keep the pipeline safe when new data arrives." },
+    ] },
+  { id: 2, name: "Part 2 · EDA and the model", short: "Charts, what drives churn, model results", len: 120,
+    needs: "Steps 1 to 6 of Set up. The run folder from step 6 open in VS Code (the PNG charts open as images).",
+    shots: [
+      { t: "3:20", d: "25 s", screen: "Run folder: open <code>uni_categorical_counts.png</code> and <code>uni_numeric_tenure.png</code>.",
+        say: "Next, exploratory analysis. First, each column on its own: how many customers in each category, and how numbers like tenure are spread. Overall 26.5 percent of customers churned, so the classes are imbalanced: about three in four stay." },
+      { t: "3:45", d: "45 s", screen: "<code>bi_churn_rate_by_category.png</code> (point at Contract), then <code>bi_churn_rate_tenure_bin.png</code>.",
+        say: "Then each column against churn. Contract matters most: month-to-month customers churn 42.7 percent, one-year 11.3, two-year only 2.8 percent. Its Cramer's V, a zero-to-one strength score, is 0.41, the highest of all columns. Tenure tells the same story: customers in their first year churn 47 percent; for four to six years it is under 10 percent." },
+      { t: "4:30", d: "20 s", screen: "<code>correlation_heatmap.png</code>, then <code>feature_importance.png</code>.",
+        say: "The heatmap shows tenure and TotalCharges move together, which makes sense. Random-forest importance ranks the number columns high, so we read it together with Cramer's V rather than on its own." },
+      { t: "4:50", d: "35 s", screen: "<code>model.json</code>: point at metrics and the confusion matrix.",
+        say: "The model is a logistic regression, trained on 5,634 customers and tested on 1,409 it never saw. Because most customers stay, accuracy alone would mislead, so we focus on recall: it catches 78 percent of the customers who really leave. ROC-AUC is 0.84. The model is saved with every run, and our API uses it for predictions." },
+    ] },
+  { id: 3, name: "Part 3 · Prefect Cloud + API report (Ravi)", short: "Schedule, runs, logs, artifacts, REST report", len: 170,
+    needs: "Ravi's laptop: <code>churnops serve</code> running 15+ minutes before, Prefect Cloud open, <code>.env</code> hidden.",
+    shots: [
+      { t: "5:25", d: "90 s", screen: "Terminal running <code>churnops serve</code>. Prefect Cloud: deployment page (every 2 minutes, tag group-80), Runs list, one run with its 7 tasks, its logs, the Artifacts page.",
+        say: "Each step is a Prefect task inside one flow. Prefect Cloud triggers it every 120 seconds. Here are the runs, all completed, about seven seconds each. Inside one run: seven tasks, ingest retried up to two times if it fails. The logs show the numbers from every step, and each run publishes four artifacts. In this mode each run sees 250 more rows, like new data arriving." },
+      { t: "6:55", d: "60 s", screen: "Terminal: <code>churnops api-report --html report.html</code>, open the HTML page. Postman: the wrong-key request returns 401.",
+        say: "For part three of the assignment we read our application's details back through Prefect's REST API: the flow, the deployment and its schedule, recent runs with success rate and duration, the latest logs and artifacts. The table at the bottom shows every call with method, path, status and time. A wrong API key gives 401, as expected." },
+      { t: "9:45", d: "20 s", screen: "GitHub repo, Actions tab: a green run.",
+        say: "(Said at the end, after Part 4.) Every push runs 130 tests on GitHub Actions. They need no cloud access. Thank you." },
+    ] },
+  { id: 4, name: "Part 4 · Our own REST API", short: "Swagger GET/POST, Postman positive + negative", len: 110,
+    needs: "Steps 1 to 7 of Set up (the API running). Postman: <b>Import</b> the two files in the <code>postman/</code> folder (the collection and <code>churnops.postman_environment.example.json</code>), pick that environment top-right, leave <code>api_key</code> empty (you only use folder 2, which runs on your laptop).",
+    shots: [
+      { t: "7:55", d: "35 s", screen: "Swagger at <code>http://127.0.0.1:8000/docs</code>: list of endpoints, then <b>GET /runs/latest</b>, Try it out, Execute.",
+        say: "Besides Prefect's API, we built our own REST API with FastAPI. Swagger lists every endpoint: health, the run history, the latest run, pipeline status, and predict. GET runs latest returns the newest run's id, times and the files it produced." },
+      { t: "8:30", d: "35 s", screen: "Swagger: <b>POST /predict</b>, Try it out (the example customer is pre-filled), Execute. Point at churn_probability.",
+        say: "POST predict takes customer details and returns the probability that the customer leaves, using the model from the latest run. This example is a new month-to-month customer on fibre, paying by electronic check: about 0.85, high risk. A loyal two-year customer scores close to zero." },
+      { t: "9:05", d: "40 s", screen: "Postman: open folder <b>2. ChurnOps service</b>, send <b>Run history</b> (200), then <b>NEGATIVE: unknown run id</b> (404), then <b>NEGATIVE: wrong type in predict</b> (422). Show the Test Results tab.",
+        say: "In Postman every request has a test on the status code. Run history returns 200. An unknown run id returns 404 with a clear message. Sending text where a number is expected returns 422, so bad input never reaches the model." },
+    ] },
+];
+
+const PRE = [
+  "Ran Set up steps 1 to 6 (Part 4: also step 7) and saw the expected output.",
+  "Closed every app that might pop a notification (WhatsApp, Teams, mail). Do-not-disturb on.",
+  "Terminal and VS Code font big enough to read in a video (Ctrl + = to zoom).",
+  "Screen at 1920 x 1080 if you can. Record the whole screen, not one window.",
+  "Mic check: record 5 seconds, play it back.",
+  "Opened every file / page your part needs in tabs, in order.",
+  "Read your part out loud once with the practice timer.",
+  "Start the clip with \"Part N\" spoken, so Ravi can stitch them in order.",
+];
+
+/* ---------------------------------------------------------------- helpers */
+function cmd(text) {
+  const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return `<div class="cmd"><button onclick="copyCmd(this)">Copy</button><span>${esc}</span></div>`;
+}
+function copyCmd(btn) {
+  const text = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = "Copied"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+  });
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("churnops-team-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("churnops-team-" + k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------------------------------------------------------------- tabs */
+const tabsEl = document.getElementById("tabs");
+function showTab(id) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+  tabsEl.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+  store.set("tab", id); window.scrollTo(0, 0);
+}
+TABS.forEach(([id, label]) => {
+  const b = document.createElement("button"); b.textContent = label; b.dataset.id = id;
+  b.onclick = () => showTab(id); tabsEl.appendChild(b);
+});
+
+/* ---------------------------------------------------------------- flow map */
+const flowEl = document.getElementById("flow");
+FLOW.forEach((f, i) => {
+  if (i) { const a = document.createElement("span"); a.className = "arrow"; a.textContent = "→"; flowEl.appendChild(a); }
+  const b = document.createElement("button"); b.className = "box";
+  b.innerHTML = `<b>${f.b}</b><span>${f.s}</span>`;
+  b.onclick = () => {
+    flowEl.querySelectorAll(".box").forEach(x => x.classList.remove("on")); b.classList.add("on");
+    document.getElementById("flowDetail").innerHTML = `<b>${f.b}</b> <span class="pill blue">${f.s}</span><p style="margin:8px 0 0">${f.d}</p>`;
+  };
+  flowEl.appendChild(b);
+});
+
+/* ---------------------------------------------------------------- steps */
+let os = store.get("os", /Mac|Linux/.test(navigator.platform) ? "mac" : "win");
+let done = store.get("done", []);
+let open = store.get("open", 0);
+function renderSteps() {
+  document.querySelectorAll("#osSwitch button").forEach(b => b.classList.toggle("on", b.dataset.os === os));
+  const wrap = document.getElementById("steps"); wrap.innerHTML = "";
+  STEPS.forEach((s, i) => {
+    const d = document.createElement("div");
+    d.className = "step" + (done.includes(i) ? " done" : "") + (open === i ? " open" : "");
+    d.innerHTML = `<div class="step-head"><span class="step-num">${done.includes(i) ? "✓" : i + 1}</span>
+      <span class="step-title">${s.t}</span><span class="step-time">${s.min}</span></div>
+      <div class="step-body">${s[os]}<button class="donebtn">${done.includes(i) ? "Undo" : "Done, I see that"}</button></div>`;
+    d.querySelector(".step-head").onclick = () => { open = open === i ? -1 : i; store.set("open", open); renderSteps(); };
+    d.querySelector(".donebtn").onclick = () => {
+      if (done.includes(i)) done = done.filter(x => x !== i);
+      else { done.push(i); open = i + 1 < STEPS.length ? i + 1 : -1; }
+      store.set("done", done); store.set("open", open); renderSteps();
+    };
+    wrap.appendChild(d);
+  });
+  const n = done.length;
+  document.getElementById("progText").textContent = `${n} of ${STEPS.length} done`;
+  document.getElementById("progBar").style.width = (100 * n / STEPS.length) + "%";
+}
+document.querySelectorAll("#osSwitch button").forEach(b => b.onclick = () => { os = b.dataset.os; store.set("os", os); renderSteps(); });
+
+/* ---------------------------------------------------------------- parts */
+let part = store.get("part", 0);
+function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function renderParts() {
+  const el = document.getElementById("parts"); el.innerHTML = "";
+  PARTS.forEach(p => {
+    const b = document.createElement("button"); b.className = "part" + (part === p.id ? " on" : "");
+    b.innerHTML = `<b>${p.name}</b><span>${p.short} · about ${fmt(p.len)}</span>`;
+    b.onclick = () => { part = p.id; store.set("part", part); renderParts(); renderMsg(); renderTimerTarget(); };
+    el.appendChild(b);
+  });
+  const p = PARTS.find(x => x.id === part); const body = document.getElementById("partBody");
+  if (!p) { body.innerHTML = `<div class="tip">Pick a part above to see your shots and lines.</div>`; return; }
+  body.innerHTML = `
+    <div class="card"><b>Before your part you need:</b> ${p.needs}</div>
+    <div class="card">${p.shots.map(s => `
+      <div class="shot"><div class="t">${s.t}<small>${s.d}</small></div>
+      <div><div class="screen">${s.screen}</div><div class="say">${s.say}</div></div></div>`).join("")}
+    </div>
+    <div class="danger"><b>Never on screen:</b> a file called <code>.env</code>, any API key, your personal email or other tabs. If something private shows, stop and record that shot again.</div>
+    <p class="muted">The times on the left are where your part sits in the final video. Your clip can start at 0:00; Ravi stitches the four parts in order. Next: the <b>Record &amp; send</b> tab.</p>`;
+}
+
+/* ---------------------------------------------------------------- checklist */
+let pre = store.get("pre", []);
+function renderPre() {
+  const ul = document.getElementById("preCheck"); ul.innerHTML = "";
+  PRE.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<label style="font-weight:400;display:inline"><input type="checkbox" ${pre.includes(i) ? "checked" : ""}>${t}</label>`;
+    li.querySelector("input").onchange = e => {
+      pre = e.target.checked ? [...pre, i] : pre.filter(x => x !== i); store.set("pre", pre);
+    };
+    ul.appendChild(li);
+  });
+}
+
+/* ---------------------------------------------------------------- timer */
+let tRun = false, tStart = 0, tAcc = 0, tHandle = null;
+function targetSec() { const p = PARTS.find(x => x.id === part); return p ? p.len : 150; }
+function renderTimerTarget() { document.getElementById("tTarget").textContent = "target " + fmt(targetSec()); }
+function tick() {
+  const s = Math.floor((tAcc + (tRun ? Date.now() - tStart : 0)) / 1000);
+  document.getElementById("clock").textContent = fmt(s);
+  const bar = document.getElementById("tBar");
+  bar.firstElementChild.style.width = Math.min(100, 100 * s / targetSec()) + "%";
+  bar.classList.toggle("over", s > targetSec());
+}
+document.getElementById("tStart").onclick = e => {
+  if (tRun) { tAcc += Date.now() - tStart; tRun = false; clearInterval(tHandle); e.target.textContent = "Start"; }
+  else { tStart = Date.now(); tRun = true; tHandle = setInterval(tick, 250); e.target.textContent = "Pause"; }
+  tick();
+};
+document.getElementById("tReset").onclick = () => {
+  tRun = false; tAcc = 0; clearInterval(tHandle); document.getElementById("tStart").textContent = "Start"; tick();
+};
+
+/* ---------------------------------------------------------------- message */
+const FIELDS = ["fName", "fBits", "fGh", "fLink"];
+function renderMsg() {
+  const p = PARTS.find(x => x.id === part);
+  document.getElementById("fPart").value = p ? p.name : "(pick your part in tab 3)";
+  const v = Object.fromEntries(FIELDS.map(f => [f, document.getElementById(f).value.trim() || "..."]));
+  const text = `Hi Ravi, ${p ? p.name.split(" · ")[0] : "Part ?"} for ChurnOps is recorded.
+Name: ${v.fName}
+BITS ID: ${v.fBits}
+GitHub username: ${v.fGh}
+Video: ${v.fLink}`;
+  document.getElementById("msgOut").innerHTML = `<button onclick="copyCmd(this)">Copy</button><span></span>`;
+  document.getElementById("msgOut").querySelector("span").textContent = text;
+}
+FIELDS.forEach(f => {
+  const el = document.getElementById(f); el.value = store.get(f, "");
+  el.oninput = () => { store.set(f, el.value); renderMsg(); };
+});
+
+/* ---------------------------------------------------------------- boot */
+renderSteps(); renderParts(); renderPre(); renderMsg(); renderTimerTarget(); tick();
+showTab(store.get("tab", "what"));
+</script>
+</body>
+</html>

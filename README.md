@@ -10,6 +10,7 @@ Group members and their contributions are listed in the submitted report.
 | Read this | For |
 | --- | --- |
 | `docs/JOURNEY.html` | Interactive guide to the whole assignment (open in a browser) |
+| `docs/TEAM-START.html` | Team members: set up on your laptop and record your part of the video |
 | `docs/SPEC.md` | The design: decisions, architecture, module contracts |
 | `docs/RUNBOOK.md` | Running and monitoring the schedule on Prefect Cloud |
 | `docs/API.md` | The Prefect Cloud REST calls we use, checked live |
