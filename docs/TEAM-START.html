@@ -218,12 +218,15 @@
 
   <h3>Send it to Ravi</h3>
   <div class="card">
-    <p>Upload the <code>.mp4</code> to your Google Drive, share it with Ravi (or "Anyone with the link"), and send him the message below. Fill in your details here; nothing on this page is sent anywhere, it only builds the text for you to copy.</p>
+    <p><b>1. Upload</b> the <code>.mp4</code> to your Google Drive (drive.google.com, <b>New</b>, <b>File upload</b>). Wait until the upload finishes.</p>
+    <p><b>2. Make it public with the link.</b> Right-click the video, <b>Share</b>, <b>Share</b>. Under <b>General access</b> change <b>Restricted</b> to <b>Anyone with the link</b>, keep the role as <b>Viewer</b>, then click <b>Copy link</b> and <b>Done</b>.</p>
+    <div class="danger"><b>Do not leave it on "Restricted".</b> Ravi needs to download it to stitch the video without requesting access, and any Drive link we submit must open for the grader. Check it: paste your link in a private/incognito window. If the video plays without a sign-in or "Request access" page, it is right.</div>
+    <p><b>3. Send Ravi</b> the message below. Fill in your details here; nothing on this page is sent anywhere, it only builds the text for you to copy.</p>
     <label for="fPart">Part</label><input type="text" id="fPart" readonly>
     <label for="fName">Your name</label><input type="text" id="fName" placeholder="Your full name">
     <label for="fBits">BITS ID</label><input type="text" id="fBits" placeholder="e.g. 2024AA05xxx">
     <label for="fGh">GitHub username (Ravi adds you to the repo)</label><input type="text" id="fGh" placeholder="github.com/<this part>">
-    <label for="fLink">Video link</label><input type="text" id="fLink" placeholder="Google Drive link">
+    <label for="fLink">Video link</label><input type="text" id="fLink" placeholder="Google Drive link (Anyone with the link: Viewer)">
     <div class="cmd" id="msgOut" style="margin-top:14px"></div>
   </div>
 </section>
@@ -379,6 +382,7 @@ const PRE = [
   "Opened every file / page your part needs in tabs, in order.",
   "Read your part out loud once with the practice timer.",
   "Start the clip with \"Part N\" spoken, so Ravi can stitch them in order.",
+  "After uploading: Drive sharing set to \"Anyone with the link\" (Viewer), checked in an incognito window.",
 ];
 
 /* ---------------------------------------------------------------- helpers */
@@ -517,7 +521,7 @@ function renderMsg() {
 Name: ${v.fName}
 BITS ID: ${v.fBits}
 GitHub username: ${v.fGh}
-Video: ${v.fLink}`;
+Video: ${v.fLink} (shared as Anyone with the link: Viewer)`;
   document.getElementById("msgOut").innerHTML = `<button onclick="copyCmd(this)">Copy</button><span></span>`;
   document.getElementById("msgOut").querySelector("span").textContent = text;
 }
