@@ -239,5 +239,8 @@ def serve_pipeline(cfg: PipelineConfig) -> None:
         name=cfg.schedule.deployment_name,
         interval=cfg.schedule.interval_seconds,
         tags=list(cfg.schedule.tags),
+        # limit=1 = at most one run at a time on this laptop. Without it, a backlog of late runs
+        # (laptop was off) all start together and each one is a separate Python process.
+        limit=1,
         description="Telecom churn pipeline: quality gates, pre-processing, EDA, charts and a churn model, every 2 minutes.",
     )
