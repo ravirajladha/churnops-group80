@@ -304,7 +304,7 @@ const STEPS = [
     win: `${cmd(".venv\\Scripts\\churnops.exe fetch-data\n.venv\\Scripts\\churnops.exe run-once --local")}
       <div class="out">rows: 7043  columns: 21
 ingest: 7043 of 7043 rows, 21 columns (batch full, ...)
-quality: passed (6 checks)
+quality: passed (7 checks)
 preprocess: 7043 -> 7043 rows (0 duplicate rows, 0 repeated ids removed); imputed {'TotalCharges': 11}; 0 outliers capped
 eda: churn rate 26.5%; ...
 model: logistic_regression on 5634 rows, tested on 1409: accuracy 0.738, recall 0.783, precision 0.504, ROC-AUC 0.841
@@ -312,7 +312,7 @@ saved: ...\\artifacts\\runs\\2026...</div>
       <p><code>--local</code> means "run the steps without Prefect Cloud". Everything the run made is in the folder on the <code>saved:</code> line: open it in VS Code. JSON summaries, 11 chart PNGs, the model.</p>`,
     mac: `${cmd(".venv/bin/churnops fetch-data\n.venv/bin/churnops run-once --local")}
       <div class="out">rows: 7043  columns: 21
-quality: passed (6 checks)
+quality: passed (7 checks)
 preprocess: 7043 -> 7043 rows (...) imputed {'TotalCharges': 11}; 0 outliers capped
 model: logistic_regression on 5634 rows, tested on 1409: accuracy 0.738, recall 0.783, ...
 saved: .../artifacts/runs/2026...</div>
