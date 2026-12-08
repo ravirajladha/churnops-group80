@@ -112,7 +112,7 @@ class LocalRun:
 def run_local(cfg: PipelineConfig, say: Callable[[str], None] = lambda line: None) -> LocalRun:
     """Every step in order, in this process. Raises DatasetError / DataContractError on a broken input."""
     # Imports inside the function so the heavy libraries load only when a run actually happens.
-    from churnops.charts import all_charts
+    from churnops.charts import all_charts, confusion_matrix_chart
     from churnops.eda import run_eda
     from churnops.ingest import ingest
     from churnops.preprocess import run_preprocess
@@ -148,6 +148,7 @@ def run_local(cfg: PipelineConfig, say: Callable[[str], None] = lambda line: Non
     for name, figure in all_charts(clean, cfg, eda).items():
         run.save_figure(name, figure)
     run.save_json("model", trained)
+    run.save_figure("confusion_matrix", confusion_matrix_chart(trained.confusion_matrix))
     # Save the trained model file only if training actually happened.
     if bundle is not None:
         run.save_joblib("model", bundle)
