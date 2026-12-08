@@ -403,7 +403,7 @@
 
 <script>
 /* ------------------------------------------------------------------ data (update after each phase) */
-const LAST_UPDATE = "30-Nov-2026, Phases 3 and 4 done, Phase 5 (submission) in progress · due 9-Dec-2026";
+const LAST_UPDATE = "8-Dec-2026, GitHub part done (team additions merged, CI green); recording and report left · due 9-Dec-2026";
 
 const PHASES = [
   { name: "0 Foundation", state: "done", tasks: [
@@ -430,11 +430,13 @@ const PHASES = [
       ["Postman + Swagger screenshots (you)", false] ] },
   { name: "5 Submission (a, b + class)", state: "now", tasks: [
       ["5.1 GitHub Actions workflow + README (written)", true],
-      ["5.1 Group GitHub repo created, code pushed, Actions green (group)", false],
-      ["5.2 Report draft in the professor's layout + contributions table", false],
+      ["5.1 Group GitHub repo created, code pushed, Actions green (group)", true],
+      ["5.1 Team additions merged through pull requests: quality check (Part 1), confusion-matrix chart (Part 2)", true],
+      ["5.2 Report draft in the professor's layout + contributions table", true],
       ["5.2 25 screenshots, BITS IDs, export Group 80 .docx/.pdf (group)", false],
       ["5.3 Video shot list (written)", true],
-      ["5.3 Record, upload to Drive, every member uploads by 8 Dec (group)", false] ] },
+      ["5.3 Team guide for setup and recording (TEAM-START.html)", true],
+      ["5.3 Record, upload to Drive, every member uploads by 9 Dec (group)", false] ] },
 ];
 
 const TIMELINE = [
@@ -443,19 +445,20 @@ const TIMELINE = [
   ["30-Nov-2026", "Plan updated from class", "Moved the model, the FastAPI service and GitHub Actions CI from 'optional' into the graded scope. Added duplicate removal and outlier capping to pre-processing, and the report layout from the professor's example."],
   ["30-Nov-2026", "Phase 1 built", "Business doc, ingestion, quality gates, pre-processing, <code>fetch-data</code> and <code>run-once</code>. 63 tests green. Real data: checksum matches, 7,043 → 7,043 rows (no duplicates, no outliers), 11 blank TotalCharges filled with the median 1,397.48."],
   ["30-Nov-2026", "Prefect Cloud connected", "Account created, workspace <code>ravi-raj-ladha/default</code> found through the API, <code>.env</code> filled, Prefect command line logged in."],
-  ["30-Nov-2026", "Phase 5 started", "GitHub Actions CI, README with Group 80, video shot list split by workstream; report draft in progress. Due date confirmed: <b>8 Dec 2026</b>."],
+  ["30-Nov-2026", "Phase 5 started", "GitHub Actions CI, README with Group 80, video shot list split by workstream; report draft in progress. Due date then: 8 Dec 2026 (later moved to 9 Dec)."],
   ["30-Nov-2026", "Phase 4 built", "Prefect REST client (every path checked live first), details page with 6 details, own FastAPI service (Swagger, POST /predict), Postman collection of 20 requests. Replayed live: <b>20/20</b> expected status codes, including 401 wrong key, 404 unknown id, 422 bad body. 130 tests."],
   ["30-Nov-2026", "Phase 3 built", "Pipeline is a Prefect flow of 7 tasks; served on Prefect Cloud every 120 s: 5+ scheduled runs, all Completed, ~7 s each. Deployment tagged <code>group-80</code>. 90 tests."],
   ["30-Nov-2026", "Phase 2 built", "EDA (correlations, Cramér's V, point-biserial, binning, one-hot encoding, random-forest importance), 10 charts per run, and a logistic-regression churn model saved per run. 87 tests green. Full data: Contract is the strongest link to churn (V = 0.41); the model catches <b>78% of leavers</b> (recall 0.783) with ROC-AUC 0.841."],
+  ["30-Nov-2026", "Group repo public", "Code exported to <code>churnops-group80</code>, Actions green, this page published on GitHub Pages."],
+  ["7-Dec-2026", "Team start guide", "<code>TEAM-START.html</code>: setup with expected output, each member's own Prefect Cloud workspace (so anyone can give the whole demo), per-part video lines, reply template. Checked on a fresh clone."],
+  ["8-Dec-2026", "GitHub part done", "Each member added one small piece on their own branch and merged it through a pull request: a <code>non_negative</code> quality check (Part 1) and a confusion-matrix chart saved every run as <code>confusion_matrix.png</code> (Part 2). <code>serve</code> now runs one pipeline run at a time (<code>limit=1</code>). CI green, <b>133 tests</b>. Deadline moved to <b>9 Dec</b>."],
 ];
 
 const TODOS = [
-  ["ask-group", "Get your group to agree on the dataset (Telco churn) and tell them the plan. Share this page or <code>docs/BUSINESS.md</code>."],
+  ["team-run", "Help each member run the project on their own laptop (<code>TEAM-START.html</code>): <code>git pull</code> the latest <code>main</code>, install, 133 tests green, <code>run-once --local</code>, their own Prefect Cloud, then record their part."],
   ["rotate-key", "Rotate the Prefect API key (it was pasted in a chat once): Prefect Cloud → profile → API Keys → new key → put it in <code>.env</code> → delete the old one."],
-  ["group-info", "Group 80, due 8 Dec. Collect every member's BITS ID and workstream (shared doc, 'Who does what')."],
   ["screens", "Take the screenshots listed in <code>docs/report/SCREENSHOTS.md</code> (Prefect dashboard, Swagger, Postman, VS Code, GitHub Actions). Hide the API key."],
   ["video", "Record the video with <code>docs/report/VIDEO_SCRIPT.md</code>, upload to Drive, link on the report cover; every member uploads."],
-  ["github", "Create the group's GitHub repo (or get added to it). Needed for Phase 5."],
   ["read", "Read this page fully, then open <code>src/churnops/preprocess.py</code> and match each function to step 1.3."],
   ["quiz", "Do the quiz in tab 10 out loud. You will have to explain this in the video."],
   ["prof-template", "Ask the professor for the 'best report from last batch' she said she would share."],
@@ -486,8 +489,8 @@ const ASKED = [
   ["3.2", "pdf", "Display at least 4 details", "Show what you read.", "Six: flow, deployment + schedule, recent runs, success rate, logs, artifacts. <code>churnops api-report --html</code>.", "done"],
   ["3.3", "pdf", "API testing + documentation", "Use Postman (or similar), show requests, responses, status codes, screenshots.", "Postman collection, 20 requests, 200 / 401 / 404 / 422 all verified live. Screenshots: you.", "done"],
   ["API", "class", "Own REST API layer", "GET/POST endpoints (prediction, status, history) shown in Swagger / Postman.", "FastAPI service: <code>/health</code>, <code>/runs</code>, <code>/pipeline/status</code>, <code>POST /predict</code>. <code>churnops api-serve</code>, Swagger at /docs.", "done"],
-  ["git", "class", "GitHub + CI", "Code on GitHub; course shows GitHub Actions.", "Actions workflow written (<code>.github/workflows/ci.yaml</code>); needs the group repo.", "now"],
-  ["a", "pdf", "Report", "Word/PDF with screenshots, explanation, each member's contribution.", "<code>docs/report/REPORT.md</code>, professor's layout; being drafted.", "now"],
+  ["git", "class", "GitHub + CI", "Code on GitHub; course shows GitHub Actions.", "Group repo <code>churnops-group80</code>, Actions CI green on every push and pull request; team additions merged through pull requests.", "done"],
+  ["a", "pdf", "Report", "Word/PDF with screenshots, explanation, each member's contribution.", "<code>docs/report/REPORT.md</code>, professor's layout, drafted; screenshots and export left.", "now"],
   ["b", "pdf", "Video", "Demo of the whole project on Google Drive.", "Shot list written (<code>docs/report/VIDEO_SCRIPT.md</code>), split by member. Recording: group.", "now"],
 ];
 const STATUS_PILL = { done: '<span class="pill done">done</span>', now: '<span class="pill next">in progress</span>', todo: '<span class="pill todo">to do</span>' };
