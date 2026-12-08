@@ -124,10 +124,12 @@ def charts_task(clean, cfg: PipelineConfig, eda, run: RunContext) -> list[str]:
 # Step 6: train the churn model, save its scores, and save the model file itself if one was trained.
 @task(name="train", **STEP)
 def train_task(clean, cfg: PipelineConfig, prep, run: RunContext):
+    from churnops.charts import confusion_matrix_chart
     from churnops.train import train_model
 
     bundle, result = train_model(clean, cfg, prep)
     run.save_json("model", result)
+    run.save_figure("confusion_matrix", confusion_matrix_chart(result.confusion_matrix))
     # bundle is None when training was skipped (e.g. only one class in the data).
     if bundle is not None:
         # joblib = Python's way to save a trained model to a file (model.joblib) for /predict later.

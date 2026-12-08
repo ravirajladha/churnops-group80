@@ -215,6 +215,29 @@ def importance_chart(scores: list[FeatureScore]) -> Figure:
     return fig
 
 
+# 2x2 picture of the model's right and wrong guesses on the test set.
+# matrix = [[TN, FP], [FN, TP]]: rows are what really happened, columns are what the model said.
+def confusion_matrix_chart(matrix: list[list[int]]) -> Figure:
+    if not matrix:
+        return _message("Confusion matrix", "model not trained in this run")
+    fig, ax = plt.subplots(figsize=(5, 4.5))
+    # imshow colours each cell by its count: darker = more customers.
+    ax.imshow(matrix, cmap="Blues")
+    # Write the count in the middle of each cell; white text on the darkest cells so it stays readable.
+    biggest = max(max(row) for row in matrix)
+    for i, row in enumerate(matrix):
+        for j, count in enumerate(row):
+            colour = "white" if count > biggest / 2 else "black"
+            ax.text(j, i, str(count), ha="center", va="center", fontsize=14, color=colour)
+    ax.set_xticks([0, 1], labels=["Stay", "Leave"])
+    ax.set_yticks([0, 1], labels=["Stay", "Leave"])
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("Actual")
+    ax.set_title("Confusion matrix (test set)")
+    fig.tight_layout()
+    return fig
+
+
 # Build every chart for one run and return them as {file name: figure}.
 def all_charts(df: pd.DataFrame, cfg: PipelineConfig, eda: EdaResult) -> dict[str, Figure]:
     # {**a, **b} merges two dicts into one (like {...a, ...b} in JavaScript).
