@@ -30,7 +30,6 @@ Then open a pull request from your branch into `main` on GitHub. The Actions CI 
 | --- | --- | --- |
 | A Yamuna Shivani | `shivani/part-1` | 1. Data quality |
 | Aditya Anand | `aditya/part-2` | 2. Model evaluation |
-| Ankita Priya | `ankita/part-4` | 4. API |
 
 ---
 
@@ -90,7 +89,7 @@ there is no picture of it. A 2x2 chart shows at a glance how many leavers were c
 
 ---
 
-## Task 3 (Ankita): a `GET /model/metrics` endpoint
+## Task 3 (optional, Ravi): a `GET /model/metrics` endpoint
 
 **Why:** `/predict` uses the newest model, but a caller cannot ask how good that model is.
 This endpoint returns the newest model's scores.
