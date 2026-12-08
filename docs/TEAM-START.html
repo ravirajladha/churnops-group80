@@ -327,8 +327,8 @@ saved: .../artifacts/runs/2026...</div>
       <div class="out">{"status":"ok","dataset":"telco-customer-churn","finished_runs":1,"model_available":true}</div>` },
   { t: "(Optional) Run the tests", min: "1 min",
     win: `${cmd(".venv\\Scripts\\python.exe -m pytest -q")}
-      <div class="out">130 passed</div><p>Proof that every piece works. Needs no internet.</p>`,
-    mac: `${cmd(".venv/bin/python -m pytest -q")}<div class="out">130 passed</div>` },
+      <div class="out">133 passed</div><p>Proof that every piece works. Needs no internet.</p>`,
+    mac: `${cmd(".venv/bin/python -m pytest -q")}<div class="out">133 passed</div>` },
   { t: "Cloud: make your free Prefect Cloud account", min: "3 min",
     win: `<p>Everyone runs the full project on their own Prefect Cloud too, so any of us can give the whole demo if someone is missing.</p>
       <p>Go to <a href="https://app.prefect.cloud" target="_blank">app.prefect.cloud</a> and sign up (Google sign-in is fine, the free tier is enough). It creates a workspace for you, usually called <b>default</b>.</p>
@@ -422,7 +422,7 @@ const PARTS = [
       { t: "6:55", d: "60 s", screen: "Terminal: <code>churnops api-report --html report.html</code>, open the HTML page. Postman: the wrong-key request returns 401.",
         say: "For part three of the assignment we read our application's details back through Prefect's REST API: the flow, the deployment and its schedule, recent runs with success rate and duration, the latest logs and artifacts. The table at the bottom shows every call with method, path, status and time. A wrong API key gives 401, as expected." },
       { t: "9:45", d: "20 s", screen: "GitHub repo, Actions tab: a green run.",
-        say: "(Said at the end, after Part 4.) Every push runs 130 tests on GitHub Actions. They need no cloud access. Thank you." },
+        say: "(Said at the end, after Part 4.) Every push runs 133 tests on GitHub Actions. They need no cloud access. Thank you." },
     ] },
   { id: 4, name: "Part 4 · Our own REST API", short: "Swagger GET/POST, Postman positive + negative", len: 110,
     needs: "Set up steps 1 to 7 (the API running), and 9 to 14 for the backup demo. Postman: <b>Import</b> the two files in the <code>postman/</code> folder (the collection and <code>churnops.postman_environment.example.json</code>), pick that environment top-right, fill <code>base_url</code> and <code>api_key</code> with your own values from step 14 so folder 1 works too (keep the key hidden).",
