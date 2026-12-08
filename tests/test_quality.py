@@ -80,3 +80,21 @@ def test_does_not_mutate_input(cfg, tiny_df):
     before = tiny_df.copy()
     check_quality(tiny_df, cfg)
     pd.testing.assert_frame_equal(tiny_df, before)
+
+def test_unexpected_target_value_fails_validity(cfg, tiny_df):
+    frame = tiny_df.copy()
+    frame.loc[0, "left"] = "Maybe"
+    assert _check(check_quality(frame, cfg), "target_values").passed is False
+
+def test_non_negative_passes_for_clean_data(cfg, tiny_df):
+    check = _check(check_quality(tiny_df, cfg), "non_negative")
+    assert check.passed is True
+
+def test_negative_value_fails_validity(cfg, tiny_df):
+    frame = tiny_df.copy()
+    frame.loc[0, "bill"] = -5
+
+    check = _check(check_quality(frame, cfg), "non_negative")
+
+    assert check.passed is False
+    assert "bill" in check.detail

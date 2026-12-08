@@ -158,6 +158,27 @@ def _duplicate_ids(df: pd.DataFrame, cfg: PipelineConfig) -> Check:
     repeats = int(df[id_column].duplicated().sum())
     return Check("duplicate_ids", "uniqueness", repeats == 0, f"{repeats} repeated {id_column} values")
 
+# Validity gate: numeric columns must not contain negative values.
+def _non_negative(df: pd.DataFrame, cfg: PipelineConfig) -> Check:
+    negative_counts = []
+
+    # Loop through all configured numeric columns.
+    for column in cfg.dataset.numeric:
+
+        # Count negative values in the current column.
+        negatives = int((df[column] < 0).sum())
+
+        # Record columns that contain negative values.
+        if negatives > 0:
+            negative_counts.append(f"{column}: {negatives} negative values")
+
+    # If no negative values are found, the check passes.
+    if not negative_counts:
+        return Check("non_negative", "validity", True, "no negative values")
+
+    # If negative values exist, the check fails.
+    return Check("non_negative", "validity", False, "; ".join(negative_counts))
+
 
 # Runs every check in order and bundles the results into one QualityReport.
 def check_quality(df: pd.DataFrame, cfg: PipelineConfig) -> QualityReport:
@@ -169,5 +190,6 @@ def check_quality(df: pd.DataFrame, cfg: PipelineConfig) -> QualityReport:
         _target_values(df, cfg),
         _target_balance(df, cfg),
         _duplicate_ids(df, cfg),
+        _non_negative(df, cfg),
     ]
     return QualityReport(rows=len(df), checks=checks)

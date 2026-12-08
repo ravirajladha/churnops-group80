@@ -63,3 +63,4 @@ data/, artifacts/       downloaded data and per-run outputs (git-ignored)
 
 Copy `.env.example` to `.env` and fill it in. `.env` is git-ignored. Keep the API key out of
 screenshots and the demo video. CI needs no secrets: the tests never call Prefect Cloud.
+
