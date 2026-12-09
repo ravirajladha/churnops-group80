@@ -15,7 +15,7 @@ Every call was made against our live workspace on 30-Nov-2026 before any client 
 | `get_flow(id)` | `GET /flows/{id}` | none | 200, 404 unknown id | one flow |
 | `list_deployments()` | `POST /deployments/filter` | `{"limit": 50}` | 200 | list: `id`, `name`, `flow_id`, `status` (READY), `schedules[].schedule.interval` (120.0), `tags`, `description` |
 | `get_deployment(id)` | `GET /deployments/{id}` | none | 200 | one deployment |
-| `list_flow_runs(limit, deployment_id)` | `POST /flow_runs/filter` | `{"limit": n, "sort": "EXPECTED_START_TIME_DESC", "flow_runs": {"state": {"type": {"any_": ["COMPLETED","FAILED","CRASHED","RUNNING","CANCELLED"]}}}, "deployments": {"id": {"any_": [id]}}}` | 200 | list: `name`, `state_type`, `state_name`, `start_time`, `end_time`, `total_run_time` (seconds) |
+| `list_flow_runs(limit, deployment_id)` | `POST /flow_runs/filter` | `{"limit": n, "sort": "START_TIME_DESC", "flow_runs": {"state": {"type": {"any_": ["COMPLETED","FAILED","CRASHED","RUNNING","CANCELLED"]}}, "start_time": {"is_null_": false}}, "deployments": {"id": {"any_": [id]}}}` | 200 | list: `name`, `state_type`, `state_name`, `start_time`, `end_time`, `total_run_time` (seconds) |
 | `get_flow_run(id)` | `GET /flow_runs/{id}` | none | 200 | one flow run |
 | `list_task_runs(flow_run_id)` | `POST /task_runs/filter` | `{"flow_runs": {"id": {"any_": [id]}}, "limit": 50}` | 200 | 7 task runs per flow run |
 | `list_logs(flow_run_id, limit)` | `POST /logs/filter` | `{"logs": {"flow_run_id": {"any_": [id]}}, "limit": n, "sort": "TIMESTAMP_ASC"}` | 200 | list: `level` (20 = INFO, 30 = WARNING, 40 = ERROR), `message`, `timestamp` (24 lines per run) |

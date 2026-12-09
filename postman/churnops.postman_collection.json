@@ -280,7 +280,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"limit\": 5,\n  \"sort\": \"EXPECTED_START_TIME_DESC\",\n  \"flow_runs\": {\n    \"state\": {\n      \"type\": {\n        \"any_\": [\n          \"COMPLETED\",\n          \"FAILED\",\n          \"CRASHED\",\n          \"RUNNING\",\n          \"CANCELLED\"\n        ]\n      }\n    }\n  }\n}",
+              "raw": "{\n  \"limit\": 5,\n  \"sort\": \"START_TIME_DESC\",\n  \"flow_runs\": {\n    \"state\": {\n      \"type\": {\n        \"any_\": [\n          \"COMPLETED\",\n          \"FAILED\",\n          \"CRASHED\",\n          \"RUNNING\",\n          \"CANCELLED\"\n        ]\n      }\n    },\n    \"start_time\": {\n      \"is_null_\": false\n    }\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

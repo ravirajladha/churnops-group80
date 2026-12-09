@@ -60,9 +60,10 @@ def test_filter_bodies_carry_the_documented_filters():
     client.list_logs("r1", 25)
     client.list_artifacts("r1")
     runs, logs, artifacts = (json.loads(r.content) for r in seen)
-    assert runs["limit"] == 7 and runs["sort"] == "EXPECTED_START_TIME_DESC"
+    assert runs["limit"] == 7 and runs["sort"] == "START_TIME_DESC"
     assert runs["deployments"] == {"id": {"any_": ["d9"]}}
     assert "SCHEDULED" not in runs["flow_runs"]["state"]["type"]["any_"]
+    assert runs["flow_runs"]["start_time"] == {"is_null_": False}
     assert logs == {"logs": {"flow_run_id": {"any_": ["r1"]}}, "limit": 25, "sort": "TIMESTAMP_ASC"}
     assert artifacts["artifacts"] == {"flow_run_id": {"any_": ["r1"]}}
 

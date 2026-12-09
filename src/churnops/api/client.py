@@ -165,10 +165,12 @@ class PrefectCloudClient:
     # (not future scheduled ones), optionally only those of one deployment.
     def list_flow_runs(self, limit: int = 10, deployment_id: str | None = None) -> ApiResponse:
         # The JSON body: "any_" means "state type is any of these values".
+        # start_time not null = the run really started; a schedule slot cancelled before it
+        # ran has no start time and would otherwise sort above the real runs.
         body: dict[str, Any] = {
             "limit": limit,
-            "sort": "EXPECTED_START_TIME_DESC",
-            "flow_runs": {"state": {"type": {"any_": HISTORY_STATES}}},
+            "sort": "START_TIME_DESC",
+            "flow_runs": {"state": {"type": {"any_": HISTORY_STATES}}, "start_time": {"is_null_": False}},
         }
         if deployment_id:
             body["deployments"] = {"id": {"any_": [deployment_id]}}
